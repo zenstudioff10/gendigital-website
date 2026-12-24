@@ -4,7 +4,7 @@
   var GD = (window.GD = window.GD || {});
   GD.page = function () {
     var $ = GD.$, $$ = GD.$$, mm = window.gsap && gsap.matchMedia();
-    hero(); words(); film(); ring(); balls(); snaps();
+    hero(); words(); film(); ring(); runs(); snaps();
     if (!GD.reduce && mm) { bang(mm); route(); drawer(mm); stage(mm); }
 
     /* Hero: the slogan sharpens out of pixels, and breaks back into them under the cursor. */
@@ -201,28 +201,11 @@
       new IntersectionObserver(function (e) { var was = seen; seen = e[0].isIntersecting; if (seen && !met) { met = true; rot = to - 3.4; } if (seen && !was) loop(); }, { threshold: 0.12 }).observe(r);
     }
 
-    /* Partner logos bump into each other and get out of the way of the cursor. */
-    function balls() {
-      var u = $('.balls'); if (!u || GD.reduce) return; u.parentNode.classList.add('is-balls');
-      var W, H, m = { x: -999, y: -999, s: 0 }, seen = false, held = null, els = $$('li', u);
-      var b = els.map(function (el, i) { return { el: el, s: +el.dataset.size, x: 0, y: 0, vx: 0, vy: 0, i: i }; });
-      function size() { W = u.clientWidth; H = u.clientHeight; var base = Math.sqrt(W * H * (W < 761 ? 0.46 : 0.3) / b.length / Math.PI); b.forEach(function (o) { o.r = Math.min(base, 104) * o.s; o.el.style.width = o.r * 2 + 'px'; }); }
-      size(); addEventListener('resize', size);
-      b.forEach(function (o, i) { o.x = W * (0.12 + 0.76 * ((i * 0.618) % 1)); o.y = -140 - i * 90; });
-      u.addEventListener('pointermove', function (e) { var r = u.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top; if (m.x > -900) m.s = Math.min(1.6, m.s + (Math.abs(x - m.x) + Math.abs(y - m.y)) * 0.02); m.x = x; m.y = y; }); u.addEventListener('pointerleave', function () { if (!held) m.x = -999; });
-      // With a mouse, a logo can be caught and thrown. On a phone, a tap gives it a push.
-      b.forEach(function (o) { o.el.addEventListener('dragstart', function (e) { e.preventDefault(); }); o.el.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse') { held = o; u.classList.add('held'); e.preventDefault(); } else { var r = o.el.getBoundingClientRect(); o.vx += (r.left + r.width / 2 - e.clientX) * 0.25; o.vy -= 9; } }); });
-      addEventListener('pointermove', function (e) { if (held) { var r = u.getBoundingClientRect(); m.x = e.clientX - r.left; m.y = e.clientY - r.top; } }); addEventListener('pointerup', function () { held = null; u.classList.remove('held'); });
-      function step() {
-        if (!seen) return; requestAnimationFrame(step);
-        m.s *= 0.94;
-        for (var k = 0; k < 2; k++) {
-          b.forEach(function (o) { if (o === held) { o.vx = (m.x - o.x) * 0.22; o.vy = (m.y - o.y) * 0.22; o.x += o.vx; o.y += o.vy; o.vx = GD.clamp(o.vx, -14, 14); o.vy = GD.clamp(o.vy, -14, 14); return; } o.vx += (W / 2 - o.x) * 0.00012; o.vy += (H * 0.55 - o.y) * 0.0005; var dx = o.x - m.x, dy = o.y - m.y, q = Math.sqrt(dx * dx + dy * dy) || 1, R = o.r + 70; if (q < R && !held) { o.vx += dx / q * (R - q) * 0.014 * m.s; o.vy += dy / q * (R - q) * 0.014 * m.s; } o.vx *= 0.985; o.vy *= 0.985; o.x += o.vx; o.y += o.vy; if (o.x < o.r) { o.x = o.r; o.vx *= -0.6; } if (o.x > W - o.r) { o.x = W - o.r; o.vx *= -0.6; } if (o.y > H - o.r) { o.y = H - o.r; o.vy *= -0.6; } });
-          for (var i = 0; i < b.length; i++) for (var j = i + 1; j < b.length; j++) { var p = b[i], c = b[j], dx = c.x - p.x, dy = c.y - p.y, q = Math.sqrt(dx * dx + dy * dy) || 1, ov = p.r + c.r + 5 - q; if (ov > 0) { var nx = dx / q, ny = dy / q; p.x -= nx * ov / 2; p.y -= ny * ov / 2; c.x += nx * ov / 2; c.y += ny * ov / 2; var rel = (c.vx - p.vx) * nx + (c.vy - p.vy) * ny; if (rel < 0) { p.vx += rel * nx * 0.75; p.vy += rel * ny * 0.75; c.vx -= rel * nx * 0.75; c.vy -= rel * ny * 0.75; } } }
-        }
-        b.forEach(function (o) { o.el.style.transform = 'translate3d(' + (o.x - o.r).toFixed(1) + 'px,' + (o.y - o.r).toFixed(1) + 'px,0)'; });
-      }
-      new IntersectionObserver(function (e) { var was = seen; seen = e[0].isIntersecting; if (seen && !was) step(); }, { threshold: 0.15 }).observe(u);
+    /* Partner rows: they rest while off screen, and the button stops them. */
+    function runs() {
+      var u = $('.runs'), b = $('[data-run]'); if (!u || GD.reduce || !('IntersectionObserver' in window)) return;
+      new IntersectionObserver(function (e) { var on = e[0].isIntersecting; u.classList.toggle('off', !on); if (on) $$('img', u).forEach(function (i) { i.loading = 'eager'; }); }, { rootMargin: '500px 0px' }).observe(u);
+      b.addEventListener('click', function () { b.setAttribute('aria-label', u.classList.toggle('still') ? 'Move the partners again' : 'Pause the moving partners'); });
     }
   };
 })();

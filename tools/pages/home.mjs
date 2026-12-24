@@ -1,4 +1,4 @@
-import { page, site, projects, photo, img, icon, tab, btn, esc, num, rings } from '../lib.mjs';
+import { page, site, projects, photo, img, icon, tab, btn, esc, num, rings, size } from '../lib.mjs';
 const N = site.numbers;
 const stat = (k, label, ph, alt, i) => `<li class="folder stat" data-stat="${i}">${tab()}<div class="folder-in"><div class="stat-photo">${img(`assets/img/photos/${ph}.webp`, alt, { sizes: '(max-width:760px) 60vw, 24vw' })}</div><div class="glow" aria-hidden="true">${img(`assets/img/photos/${ph}.webp`, '', { sizes: '(max-width:760px) 60vw, 24vw' })}</div><div class="frost"><p class="stat-num"><b data-live="${k}">${num(N[k])}+</b><span>${label}</span></p><div class="load" aria-hidden="true"><i></i></div></div></div></li>`;
 const by = k => projects.find(p => p.slug === k);
@@ -12,6 +12,12 @@ const discs = [
   ['Digital etiquette', 'The trail you leave behind online, and how to treat the people on the other side of the screen.', 'learn/digital-footprints-1.html', 'Read about footprints', 'photos/sahabat-anak'],
 ];
 const pile = [['isco', 'isco'], ['saab-shares-2025'], ['ysbm'], ['sahabat-anak'], ['payon-citi', 'payon-certificates'], ['genera81-digital-2026']];
+/* Partners run past in two rows. Every logo gets the same visual weight: wide ones are lower, square ones taller. */
+const logo = p => { const f = `assets/img/logos/${p.logo}.webp`, [w, h] = size(f); return `<li${p.fill ? ' class="fill"' : ` style="--h:${Math.min(0.64, Math.sqrt(0.4 * h / w)).toFixed(3)}"`}>${img(f, p.name)}</li>`; };
+/* Organisations without a logo file come from the projects, so a new project adds its partner here by itself. */
+const others = [...new Set(projects.map(p => p.partner || '').filter(n => n && !/^(GenDigital|Independence Day)/.test(n)).flatMap(n => n.replace(/ \(.*\)/, '').split(' and ')))].filter(n => !site.partners.some(p => n.startsWith(p.name)));
+/* Three copies make the loop seamless on any screen. Only the first one is read out. */
+const run = (cls, label, items) => `<div class="run ${cls}">${[0, 1, 2].map(i => `<ul${i ? ' aria-hidden="true"' : ` aria-label="${label}"`}>${items.join('')}</ul>`).join('')}</div>`;
 export default () => page({
   file: 'index.html', active: 'index.html', cls: 'home', scripts: ['cases', 'map-dots', 'pixel', 'home'],
   title: 'GenDigital Academy | Raised to raise, taught to teach, changed to change',
@@ -57,7 +63,8 @@ export default () => page({
   <li class="c-faye"><a href="work.html#rumah-faye"><h3>Rumah Faye</h3><p>Twelve Saturdays of classes about digital footprints and staying safe on the internet.</p></a></li>
   <li class="c-wvi"><a href="work.html#wvi-ntt"><figure data-tone>${photo('ntt', 'An online class with students in East Nusa Tenggara', { sizes: '(max-width:760px) 92vw, 30vw' })}</figure><div><h3>Wahana Visi Indonesia</h3><p>More than 240 students in East Nusa Tenggara and West Kalimantan.</p></div></a></li>
  </ul></div>
- <ul class="balls" aria-label="Organisations we have worked with">${site.partners.map(p => `<li data-size="${p.size}">${img(`assets/img/logos/${p.logo}.webp`, p.name)}</li>`).join('')}</ul>
+ <div class="runs">${run('run-logos', 'Organisations we have worked with', site.partners.map(logo))}${run('run-names', 'More organisations we have worked with', others.map(n => `<li>${esc(n)}</li>`))}
+ <button class="round" type="button" data-run aria-label="Pause the moving partners">${icon('pause')}${icon('play')}</button></div>
 </section>
 
 <section class="pile-sec" data-light="0.8,-0.7,-0.2,0.95"><div class="wrap"><h2 data-tone-text>Classes in the <em>community</em></h2></div>

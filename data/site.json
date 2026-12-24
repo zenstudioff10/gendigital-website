@@ -106,63 +106,51 @@
  "partners": [
   {
    "name": "KPMG",
-   "logo": "kpmg",
-   "size": 1.2
+   "logo": "kpmg"
   },
   {
    "name": "Sido Muncul",
-   "logo": "sidomuncul",
-   "size": 1.15
+   "logo": "sidomuncul", "fill": true
   },
   {
    "name": "Tokopedia Academy",
-   "logo": "tokopedia-academy",
-   "size": 1
+   "logo": "tokopedia-academy"
   },
   {
    "name": "Wahana Visi Indonesia",
-   "logo": "wahana-visi",
-   "size": 1.1
+   "logo": "wahana-visi"
   },
   {
    "name": "Indomobil Finance",
-   "logo": "imfi",
-   "size": 1
+   "logo": "imfi"
   },
   {
    "name": "Yayasan Rumah Faye",
-   "logo": "rumah-faye",
-   "size": 0.95
+   "logo": "rumah-faye"
   },
   {
    "name": "Off The Tables",
-   "logo": "off-the-tables",
-   "size": 0.85
+   "logo": "off-the-tables"
   },
   {
    "name": "Tinlit",
-   "logo": "tinlit",
-   "size": 0.72
+   "logo": "tinlit"
   },
   {
    "name": "Street Smart Society",
-   "logo": "street-smart-society",
-   "size": 0.88
+   "logo": "street-smart-society", "fill": true
   },
   {
    "name": "SIMA",
-   "logo": "sima",
-   "size": 0.9
+   "logo": "sima"
   },
   {
    "name": "Anak Edukasih",
-   "logo": "anak-edukasih",
-   "size": 0.95
+   "logo": "anak-edukasih"
   },
   {
    "name": "ElevAIte Indonesia",
-   "logo": "elevaite",
-   "size": 1.05
+   "logo": "elevaite"
   }
  ],
  "social": {

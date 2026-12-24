@@ -47,6 +47,8 @@ Edit the files in `data/`, then run this once. It needs Node.js on your computer
 | `data/team.json` | team members. Portraits are in `assets/img/team` |
 | `data/team-light.json` | small brightness and colour correction per portrait. A new portrait without a line here is shown as it is |
 
+**Moving partner rows on Home.** Logos come from `partners` in `data/site.json`, with the file in `assets/img/logos/`. Cut the empty margin off a logo first. Use `"fill": true` when the logo has its own coloured background. Partners without a logo file are listed by name, taken from `partner` in `data/projects.json`.
+
 **Link previews.** WhatsApp, LinkedIn and email show `assets/img/share.jpg`. Its address starts with `url` in `data/site.json`. When the site moves to its own domain, change `url` there and run `node tools/build.mjs`.
 
 Page text and layout are in `tools/pages/`. The HTML files are generated, so changes made directly in them are lost at the next build. Styles are in `assets/css/site.css`.
