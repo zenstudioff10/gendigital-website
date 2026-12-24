@@ -31,7 +31,6 @@
       });
     });
     if (ok) GD.$$('[data-live-status]').forEach(function (e) { e.hidden = false; });
-    if (ok && GD.onNumbers) GD.onNumbers();
   }
   function work(rows) {
     if (!GD.addProjects) return;

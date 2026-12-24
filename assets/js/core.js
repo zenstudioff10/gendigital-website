@@ -15,21 +15,20 @@
   GD.expo = function (t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); };
   var dpr = function () { return Math.min(window.devicePixelRatio || 1, 2); };
 
-  function program(gl, fs, vs) {
+  function program(gl, fs) {
     var p = gl.createProgram();
-    [[gl.VERTEX_SHADER, vs || 'attribute vec2 q;varying vec2 v;void main(){v=q*.5+.5;gl_Position=vec4(q,0.,1.);}'], [gl.FRAGMENT_SHADER, fs]].forEach(function (d) {
+    [[gl.VERTEX_SHADER, 'attribute vec2 q;varying vec2 v;void main(){v=q*.5+.5;gl_Position=vec4(q,0.,1.);}'], [gl.FRAGMENT_SHADER, fs]].forEach(function (d) {
       var s = gl.createShader(d[0]);
       gl.shaderSource(s, d[1]); gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
       gl.attachShader(p, s);
     });
     gl.linkProgram(p); gl.useProgram(p);
-    if (!vs) {
-      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-      var loc = gl.getAttribLocation(p, 'q');
-      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    }
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'q');
+    var loc = gl.getAttribLocation(p, 'q');
+    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     var cache = {};
     p.u = function (n) { return n in cache ? cache[n] : (cache[n] = gl.getUniformLocation(p, n)); };
     return p;

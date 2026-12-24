@@ -47,9 +47,8 @@ export function page({ file, title, desc, active, light = '', scripts = [], body
 <link rel="preload" href="${base}assets/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="${base}assets/fonts/rosarivo-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin>
 <script>document.documentElement.className='js';try{if(!sessionStorage.getItem('gd-opened'))document.documentElement.className='js loading'}catch(e){}setTimeout(function(){if(!window.GD||!GD.ready)document.documentElement.className='no-js'},5000)</script>
-<script src="${base}assets/js/turn.js"></script>
 <link rel="stylesheet" href="${base}assets/css/site.css">
-${head}${['vendor/gsap.min', 'vendor/ScrollTrigger.min', 'vendor/lenis.min', 'core', 'motion', ...new Set(['pixel', ...scripts])].map(s => `<script defer src="${base}assets/js/${s}.js"></script>`).join('\n')}
+${head}${['vendor/gsap.min', 'vendor/ScrollTrigger.min', 'vendor/lenis.min', 'core', 'motion', ...scripts].map(s => `<script defer src="${base}assets/js/${s}.js"></script>`).join('\n')}
 <script defer src="${base}data/config.js"></script>
 <script defer src="${base}assets/js/live.js"></script>
 </head>

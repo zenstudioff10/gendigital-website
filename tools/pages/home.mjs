@@ -13,7 +13,7 @@ const discs = [
 ];
 const pile = [['isco', 'isco'], ['saab-shares-2025'], ['ysbm'], ['sahabat-anak'], ['payon-citi', 'payon-certificates'], ['genera81-digital-2026']];
 export default () => page({
-  file: 'index.html', active: 'index.html', cls: 'home', scripts: ['map-dots', 'pixel', 'swarm', 'home'],
+  file: 'index.html', active: 'index.html', cls: 'home', scripts: ['map-dots', 'pixel', 'home'],
   title: 'GenDigital Academy | Raised to raise, taught to teach, changed to change',
   desc: 'A student-run non-profit teaching AI, coding and digital literacy to underprivileged children across Indonesia. 8,300+ learners since 2018.',
   body: `
@@ -24,7 +24,7 @@ export default () => page({
  </div>
 </section>
 
-<section class="bang" data-light="0.6,0.35,-0.34,0.7" aria-labelledby="bang-h"><div class="bang-pin">
+<section class="bang" data-light="0.72,0.35,-0.28,1.05" aria-labelledby="bang-h"><div class="bang-pin">
  <h2 id="bang-h" class="sr">What we have reached so far</h2>
  <div class="bang-big" aria-hidden="true">${[['learners', 'learners'], ['collaborations', 'collaborations'], ['locations', 'locations']].map(([k, l]) => `<div class="big"><b data-live="${k}">${num(N[k])}+</b><span>${l}</span></div>`).join('')}</div>
  <ul class="stats wrap">${stat('learners', 'learners', 'roadshow-24', 'A crowd of children and mentors cheering under a red tent', 0)}${stat('collaborations', 'collaborations', 'kpmg-group', 'Children and mentors posing together after a class', 1)}${stat('locations', 'locations', 'pendopo', 'A large group in a wooden hall in Central Java', 2)}</ul>

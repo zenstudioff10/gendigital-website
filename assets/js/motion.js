@@ -5,7 +5,7 @@
   var GD = (window.GD = window.GD || {});
   GD.motion = function () {
     var $ = GD.$, $$ = GD.$$; if (GD.reduce) return;
-    bar(); entrances(); counts(); orbs(); shelves(); work(); foot(); if (GD.fine) { magnets(); depth(); } if (GD.touchText) GD.touchText();
+    bar(); entrances(); counts(); shelves(); work(); foot(); if (GD.fine) { magnets(); depth(); }
 
     /* The menu steps aside while reading down and comes back on the way up, so it never covers a heading. */
     function bar() {
@@ -20,7 +20,6 @@
       [['.pf', 2], ['.ways-in > li', 4], ['.crew-one', 2], ['.path > li', 4], ['.sleeve', 6], ['.post', 4], ['.clip-list > li', 3], ['.find-in > li', 3], ['.faq > details', 4]].forEach(function (g) {
         $$(g[0]).forEach(function (el) { var i = Array.prototype.indexOf.call(el.parentNode.children, el) % g[1]; el.removeAttribute('data-rise'); el.setAttribute('data-enter', ''); el.style.setProperty('--n', i); });
       });
-      $$('.who-card .duo,.letter figure').forEach(function (d) { d.setAttribute('data-tone', ''); });
       $$('.paper').forEach(function (d) { d.setAttribute('data-enter', ''); d.style.setProperty('--n', 2); });
     }
 
@@ -28,35 +27,6 @@
     function counts() {
       var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); GD.countUp(e.target, 1700); }); }, { threshold: 0.6 });
       Promise.resolve(GD.opened).then(function () { $$('.say-line b,.c-umn b,.nat-n b').forEach(function (b) { io.observe(b); }); });
-    }
-
-    /* Circles made of people: one dot per learner falls into place, then the circle closes.
-       Pointing at a circle opens it again and shows the dots it is made of. */
-    function orbs() {
-      $$('.orbs').forEach(function (u) {
-        var lis = $$('.orb', u), host = document.createElement('li'), cv = document.createElement('canvas'), c = cv.getContext('2d'), dots = [], rings = [], t0 = 0, seen = false, begun = false, busy = false, W, H, top = 260, side = 120, d;
-        host.className = 'orb-dots'; host.setAttribute('aria-hidden', 'true'); host.appendChild(cv); u.appendChild(host); u.classList.add('is-dots');
-        var INK = [['#ffffff', '#abbfd6', '#719cbc'], ['#ffffff', '#eaeff5', '#abbfd6'], ['#719cbc', '#abbfd6', '#719cbc']];
-        lis.forEach(function (li, i) { li.removeAttribute('data-rise'); var r = { li: li, b: $('b', li), n: parseInt($('b', li).textContent, 10) || 0, o: 0, to: 0, i: i }; rings.push(r); li.addEventListener('pointerenter', function () { if (begun) { r.to = 1; li.classList.add('open'); go(); } }); li.addEventListener('pointerleave', function () { r.to = 0; li.classList.remove('open'); go(); }); });
-        rings.forEach(function (r) { for (var k = 0; k < r.n; k++) dots.push({ r: r, a: k * 2.39996, q: Math.sqrt((k + 0.5) / r.n), x: Math.random(), y: Math.random(), w: Math.random(), c: INK[r.i % 3][Math.random() * 3 | 0] }); });
-        function size() { d = Math.min(2, devicePixelRatio || 1); side = innerWidth < 761 ? 16 : 120; W = u.clientWidth + side * 2; H = u.clientHeight + top + 90; cv.width = W * d; cv.height = H * d; cv.style.cssText = 'width:' + W + 'px;height:' + H + 'px;left:' + -side + 'px;top:' + -top + 'px'; rings.forEach(function (r) { r.x = r.b.offsetLeft + r.b.offsetWidth / 2 + side; r.y = r.b.offsetTop + r.b.offsetHeight / 2 + top; r.R = r.b.offsetWidth / 2; }); }
-        function draw(t) {
-          var age = begun ? (t - t0) / 1000 : 0, more = age < 3.2, i; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H);
-          rings.forEach(function (r) { r.o += (r.to - r.o) * 0.1; if (Math.abs(r.to - r.o) > 0.002 || r.o > 0.002) more = true; r.s = GD.clamp((age - 1.75 - r.i * 0.18) / 0.55, 0, 1); r.b.style.opacity = r.s; r.b.nextElementSibling.style.opacity = r.s; });
-          for (i = 0; i < dots.length; i++) {
-            var p = dots[i], r = p.r; if (r.s >= 1 && r.o < 0.004) continue;
-            var k = GD.clamp((age - p.w * 0.9 - r.i * 0.12) / 1.05, 0, 1); if (k <= 0) continue; var e = 1 - Math.pow(1 - k, 3.2), a = p.a + (1 - e) * 2.2 + r.o * t / 5200 * (1.3 - p.q), R = r.R * p.q * 0.965 * (1 + r.o * (0.42 + 0.16 * p.w));
-            var x = GD.lerp(p.x * W, r.x + Math.cos(a) * R, e), y = GD.lerp(-20 - p.y * 80, r.y + Math.sin(a) * R, e), s = Math.max(1.6, r.R / Math.sqrt(r.n) * 1.32) * (0.75 + 0.25 * e);
-            c.globalAlpha = Math.min(1, k * 4); c.fillStyle = p.c; c.fillRect(x - s / 2, y - s / 2, s, s);
-          }
-          c.globalAlpha = 1; return more;
-        }
-        function loop(t) { if (!seen) { busy = false; return; } if (draw(t)) requestAnimationFrame(loop); else busy = false; }
-        function go() { if (!busy && seen) { busy = true; requestAnimationFrame(loop); } }
-        size(); rings.forEach(function (r) { r.b.style.opacity = 0; r.b.nextElementSibling.style.opacity = 0; });
-        var rs; addEventListener('resize', function () { clearTimeout(rs); rs = setTimeout(function () { size(); if (begun) draw(performance.now()); }, 150); }); document.fonts.ready.then(size);
-        Promise.resolve(GD.opened).then(function () { new IntersectionObserver(function (es) { var e = es[es.length - 1]; seen = e.isIntersecting; if (seen && !begun && e.intersectionRatio > 0.45) { begun = true; t0 = performance.now(); size(); } if (seen) go(); }, { threshold: [0, 0.5] }).observe(u); });
-      });
     }
 
     /* Record shelves: drag with the mouse, and the records turn as the shelf moves. */

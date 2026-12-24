@@ -5,14 +5,57 @@
   GD.page = function () {
     var $ = GD.$, $$ = GD.$$, mm = window.gsap && gsap.matchMedia();
     hero(); words(); film(); ring(); balls(); snaps();
-    if (!GD.reduce && mm) { if (GD.swarm) GD.swarm(); route(); drawer(mm); stage(mm); }
+    if (!GD.reduce && mm) { bang(mm); route(); drawer(mm); stage(mm); }
 
     /* Hero: the slogan sharpens out of pixels, and breaks back into them under the cursor. */
     function hero() {
       var h = $('.slogan'), sub = $('.hero-sub');
       Promise.all([document.fonts.ready, GD.opened]).then(function () { GD.pixelText(h, $('.hero')); setTimeout(function () { sub.classList.add('on'); }, GD.reduce ? 0 : 1300); });
       if (GD.reduce || !window.gsap) return;
-      gsap.to('.hero-sub > *', { y: -46, opacity: 0, stagger: 0.12, ease: 'none', scrollTrigger: { trigger: '.hero', start: 'top top', end: '42% top', scrub: 0.3 } });
+      gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 20%', scrub: 0.4 } }).to('.hero-in', { yPercent: -14, opacity: 0.15, ease: 'none' }, 0);
+    }
+
+    /* Bang, bang, bang: three giant numbers hit the screen, then file themselves into folders. */
+    function bang(mm) {
+      mm.add({ wide: '(min-width: 761px)', slim: '(max-width: 760px)' }, function (c) {
+        var pin = $('.bang-pin'), sec = $('.bang'), cards = $$('.stat'), bigs = $$('.big'), layer = $('.bang-big'), at = 0, tw; layer.style.display = 'block';
+        sec.style.height = c.conditions.wide ? '330vh' : '290vh'; pin.classList.add('stick');
+        var counters = bigs.map(function () { return { v: 1 }; });
+        var paint = function (i) {
+          var t = $('b', bigs[i]), n = (GD.numbers || {})[t.dataset.live] || +t.textContent.replace(/\D/g, '');
+          if (!bigs[i]._n || (GD.numbers || {})[t.dataset.live]) bigs[i]._n = n;
+          var from = Math.pow(10, String(bigs[i]._n).length - 1); // same number of digits from start to end, so nothing jumps sideways
+          t.textContent = Math.round(from + (bigs[i]._n - from) * counters[i].v).toLocaleString('en-US') + '+';
+        };
+        var tl = gsap.timeline({ paused: true });
+        var low = function () { return pin.offsetHeight * 0.5; };
+        gsap.set(cards, { opacity: 0, y: function () { return low() + 160; }, rotateX: -38, transformPerspective: 1100, transformOrigin: '50% 100%' });
+        gsap.set(bigs, { opacity: 0 });
+        tl.addLabel('s0', 0);
+        bigs.forEach(function (b, i) {
+          var t = i * 2;
+          if (i) file(i - 1, t);
+          tl.set(b, { opacity: 1 }, t + (i ? 0.3 : 0.01))
+            .fromTo(b, { scale: 2.6, rotation: i % 2 ? 5 : -5 }, { scale: 1, rotation: 0, duration: 0.42, ease: 'power4.in', immediateRender: false }, t + (i ? 0.3 : 0.01))
+            .call(function () { if (!tl.reversed()) GD.light.flash(0.85); }, null, t + (i ? 0.72 : 0.42))
+            .fromTo(pin, { y: 0 }, { keyframes: { y: [14, -8, 4, 0] }, duration: 0.34, ease: 'power1.out', immediateRender: false }, t + (i ? 0.72 : 0.42))
+            .fromTo(counters[i], { v: 0 }, { v: 1, duration: 0.95, ease: 'power3.out', onUpdate: paint, onUpdateParams: [i], immediateRender: false }, t + (i ? 0.4 : 0.1))
+            .addLabel('s' + (i + 1), t + 1.6);
+        });
+        file(2, 6); tl.to(cards, { y: 0, rotateX: 0, duration: 0.95, ease: 'expo.inOut', stagger: 0.07 }, 6.45).addLabel('s4', 7.65);
+        function file(i, t) {
+          tl.to(bigs[i], { x: function () { var r = $('.stat-num b', cards[i]).getBoundingClientRect(), p = pin.getBoundingClientRect(); return r.left + r.width / 2 - p.left - p.width / 2; }, y: function () { return low() + 40; }, scale: 0.17, duration: 0.62, ease: 'power3.inOut' }, t)
+            .to(bigs[i], { opacity: 0, duration: 0.16 }, t + 0.5)
+            .to(cards[i], { opacity: 1, duration: 0.2 }, t + 0.18).to(cards[i], { y: low, rotateX: -12, duration: i < 2 ? 0.7 : 0.25, ease: 'expo.out' }, t + 0.18);
+        }
+        var go = function (n) { if (n === at) return; at = n; if (tw) tw.kill(); tw = gsap.to(tl, { time: tl.labels['s' + n], duration: Math.min(1.9, Math.abs(tl.labels['s' + n] - tl.time())), ease: 'none' }); };
+        ScrollTrigger.create({ trigger: pin, start: 'top 45%', onEnter: function () { if (at < 1) go(1); }, onLeaveBack: function () { go(0); } });
+        ScrollTrigger.create({
+          trigger: sec, start: 'top top', end: 'bottom bottom',
+          onUpdate: function (s) { var p = s.progress; go(p < 0.24 ? 1 : p < 0.5 ? 2 : p < 0.76 ? 3 : 4); cards.forEach(function (k, i) { k.style.setProperty('--load', GD.clamp(p * 1.25 - i * 0.07, 0, 1).toFixed(3)); }); }
+        });
+        return function () { tl.kill(); layer.style.display = sec.style.height = ''; pin.classList.remove('stick'); };
+      });
     }
 
     /* The statement lights up word by word. */
@@ -56,8 +99,7 @@
       var P = [], X = [], Y = [], G = [];
       ['indonesia', 'others'].forEach(function (k, g) { D[k].split(';').forEach(function (row) { var a = row.split(':'), j = +a[0]; a[1].split(',').forEach(function (s) { var q = s.split('-'), e = +(q[1] || q[0]); for (var i = +q[0]; i <= e; i++) { X.push(D.x0 + i * D.s + (j % 2 ? D.s / 2 : 0)); Y.push(D.y0 + j * D.h); G.push(g); } }); }); });
       var n = X.length, W = stops.map(function (s) { var a = new Float32Array(n); for (var i = 0; i < n; i++) { var dx = X[i] - s.x, dy = Y[i] - s.y; a[i] = s.wide ? Math.sqrt((X[i] - 106.8) * (X[i] - 106.8) + dy * dy) : Math.exp(-(dx * dx + dy * dy) / 1.1); } return a; });
-      var ttl = $('h2', pin), box = { l: 0, r: 0, t: 0, b: 0 }, w, h, d, slim, pos = 0, target = 0, seen = false, t0 = 0, hand = { x: -999, y: -999, tx: -999, ty: -999 };
-      if (GD.fine) { pin.addEventListener('pointermove', function (e) { var r = pin.getBoundingClientRect(); if (hand.tx < -900) { hand.x = e.clientX - r.left; hand.y = e.clientY - r.top; } hand.tx = e.clientX - r.left; hand.ty = e.clientY - r.top; }, { passive: true }); pin.addEventListener('pointerleave', function () { hand.tx = hand.ty = hand.x = hand.y = -999; }); }
+      var ttl = $('h2', pin), box = { l: 0, r: 0, t: 0, b: 0 }, w, h, d, slim, pos = 0, target = 0, seen = false, t0 = 0;
       function size() { sec.style.height = 100 + N * (innerWidth < 761 ? 52 : 60) + 'vh'; d = Math.min(1.75, devicePixelRatio || 1); w = pin.clientWidth; h = pin.clientHeight; cv.width = w * d; cv.height = h * d; slim = w < 761; var pr = pin.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(ttl); var tr = g.getBoundingClientRect(); box = { l: tr.left - pr.left, r: tr.right - pr.left, t: tr.top - pr.top, b: tr.bottom - pr.top }; }
       size();
       var zoom = function (s) { return s.wide ? Math.min(w / (slim ? 47 : 62), h / 24) : Math.min(w, 1500) / (slim ? 13 : 20); };
@@ -65,7 +107,7 @@
       var col = []; for (k = 0; k <= BK; k++) { var f = k / BK, a = [70, 109, 138], b2 = [255, 255, 255]; col.push('rgba(' + a.map(function (v, i) { return Math.round(v + (b2[i] - v) * Math.pow(f, 0.8)); }) + ',' + (0.5 + 0.5 * f).toFixed(2) + ')'); }
       function arc(x, y, r, al) { ctx.strokeStyle = 'rgba(255,255,255,' + al + ')'; ctx.beginPath(); ctx.arc(x, y, r, -Math.PI * 0.78, -Math.PI * 0.22); ctx.stroke(); }
       function frame(t) {
-        if (!seen) return; requestAnimationFrame(frame); var dt = Math.min(0.05, (t - t0) / 1000); t0 = t; pos += (target - pos) * (1 - Math.pow(0.0004, dt)); hand.x += (hand.tx - hand.x) * 0.16; hand.y += (hand.ty - hand.y) * 0.16;
+        if (!seen) return; requestAnimationFrame(frame); var dt = Math.min(0.05, (t - t0) / 1000); t0 = t; pos += (target - pos) * (1 - Math.pow(0.0004, dt));
         var i = Math.min(N - 1, Math.floor(pos)), j = Math.min(N - 1, i + 1), fr = pos - i, e = GD.ease(fr), A = stops[i], B = stops[j];
         var far = Math.sqrt(Math.pow(A.x - B.x, 2) + Math.pow(A.y - B.y, 2)), za = zoom(A), zb = zoom(B), z = Math.exp(GD.lerp(Math.log(za), Math.log(zb), e)) * (1 - Math.sin(e * Math.PI) * Math.min(0.5, far * 0.03));
         var cx = GD.lerp(A.x, B.x, e), cy = GD.lerp(A.y, B.y, e), ox = w * (slim ? 0.5 : 0.66), oy = h * (slim ? 0.3 : 0.45), s = Math.max(0.62, z * D.s * 0.33);
@@ -74,7 +116,6 @@
         for (var p = 0; p < n; p++) {
           var x = (X[p] - cx) * z + ox; if (x < -9 || x > w + 9) continue; var y = -(Y[p] - cy) * z + oy; if (y < -9 || y > h + 9) continue;
           var L = 0; for (var q = 0; q < N; q++) if (lit[q] > 0) { var v; if (stops[q].wide) { if (G[p]) continue; var wave = lit[q] * 40, wd = W[q][p]; v = wd < wave ? 0.6 + 0.4 * Math.exp(-(wave - wd) * 0.35) : 0; } else v = W[q][p] * lit[q]; if (v > L) L = v; }
-          var ax = x - hand.x, ay = y - hand.y, aq = ax * ax + ay * ay; if (aq < 19600) { var near2 = 1 - Math.sqrt(aq) / 140, push = near2 * near2 * 26 / (Math.sqrt(aq) + 6); x += ax * push; y += ay * push; L = Math.max(L, near2 * 0.9); } // the land swells and lights up under the cursor
           var hx = Math.max(box.l - x, 0, x - box.r), hy = Math.max(box.t - y, 0, y - box.b), hq = hx * hx + hy * hy; if (hq < 4900) L *= Math.sqrt(hq) / 70; // land goes dim behind the title, so it stays easy to read
           buckets[Math.round(Math.min(1, L) * BK)].push(x, y, G[p] ? s * 0.72 : s);
         }

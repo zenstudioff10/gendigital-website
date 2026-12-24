@@ -74,10 +74,8 @@ GSAP and ScrollTrigger, Lenis, Phosphor Icons, Inter Tight, Poppins, Rosarivo.
 
 | File | What it does |
 |---|---|
-| `assets/js/swarm.js` | Home: one point of light per learner flies from the slogan into the numbers, the map and the three photos. The amount follows the learner number, also when it comes from the Google Sheet. |
-| `assets/js/motion.js` | All pages: entrances, counting numbers, the learner circles, draggable video rows, buttons that lean to the cursor. |
-| `assets/js/pixel.js` | The slogan and headings that break into pixels under the cursor. |
-| `assets/js/turn.js` | The change between pages, growing in squares from the place you clicked. |
+| `assets/js/motion.js` | All pages: entrances, counting numbers, draggable video rows, buttons that lean to the cursor. |
+| `assets/js/pixel.js` | Home: the slogan that breaks into pixels under the cursor. |
 | `assets/js/core.js` | Background light and the photo effect. |
 
 Visitors who ask their device for less motion get the same pages without these animations.
