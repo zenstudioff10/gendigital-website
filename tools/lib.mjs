@@ -4,7 +4,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 export const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const read = f => JSON.parse(fs.readFileSync(path.join(root, 'data', f), 'utf8'));
-export const site = read('site.json'), projects = read('projects.json'), team = read('team.json'), videos = read('videos.json'), articles = read('articles.json'), branches = read('branches.json');
+export const site = read('site.json'), projects = read('projects.json'), team = read('team.json'), videos = read('videos.json'), articles = read('articles.json'), branches = read('branches.json'), teamLight = read('team-light.json');
 export const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 export const icon = (n, c = '') => fs.readFileSync(path.join(root, 'assets/icons', n + '.svg'), 'utf8').replace('<svg', `<svg class="i ${c}" aria-hidden="true" focusable="false"`).replace(/<\?xml.*?\?>/, '');
 export const num = n => n.toLocaleString('en-US');
@@ -19,7 +19,8 @@ export const img = (f, alt, o = {}) => {
   return `<img src="${o.base || ''}${f}"${has ? ` srcset="${o.base || ''}${small} 720w, ${o.base || ''}${f} ${s[0]}w" sizes="${o.sizes || '(max-width: 760px) 92vw, 46vw'}"` : ''} width="${s[0]}" height="${s[1]}" alt="${esc(alt)}"${o.eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async"${o.pos ? ` style="object-position:${o.pos}"` : ''}>`;
 };
 export const photo = (n, alt, o) => img(`assets/img/photos/${n}.webp`, alt, o);
-export const tab = `<svg class="tab" width="120" height="24" viewBox="0 0 120 24" preserveAspectRatio="none" aria-hidden="true"><path d="M0 24V16C0 7 7 0 16 0H76C85 0 89 3 94 9L103 19C107 23 111 24 120 24Z"/></svg>`;
+// The tab of a folder. With a label the tab grows to fit the words, and the slope on its right keeps its shape.
+export const tab = (label = '', attr = '') => `<span class="tab"${attr}>${label}<svg width="34" height="34" viewBox="0 0 34 34" preserveAspectRatio="none" aria-hidden="true"><path d="M0 34V0C9 0 13 4 17 12L22 22C26 30 28 34 34 34Z"/></svg></span>`;
 export const btn = (href, text, o = {}) => `<a class="btn ${o.ghost ? 'btn-ghost' : ''}" href="${href}"${o.ext ? ' target="_blank" rel="noopener"' : ''}><span>${text}</span>${icon(o.icon || 'arrow-right')}</a>`;
 
 export const SECTIONS = [['record', 'Track record', 'Track <em>record</em>', 'Governments, companies, universities and large NGOs we have worked with.'], ['service', 'Service and outreach', 'Service and <em>outreach</em>', 'Classes for children and communities who grow up without access to technology.'], ['community', 'Community engagement', 'Community <em>engagement</em>', 'Hackathons, seminars and open days that bring students, schools and professionals together.']];

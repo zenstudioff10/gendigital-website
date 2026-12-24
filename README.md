@@ -45,6 +45,7 @@ Edit the files in `data/`, then run this once. It needs Node.js on your computer
 | `data/articles.json` | articles |
 | `data/videos.json` | video lessons (YouTube ids) |
 | `data/team.json` | team members. Portraits are in `assets/img/team` |
+| `data/team-light.json` | small brightness and colour correction per portrait. A new portrait without a line here is shown as it is |
 
 Page text and layout are in `tools/pages/`. The HTML files are generated, so changes made directly in them are lost at the next build. Styles are in `assets/css/site.css`.
 

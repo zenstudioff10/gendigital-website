@@ -1,6 +1,6 @@
 import { page, site, projects, photo, img, icon, tab, btn, esc, num, rings } from '../lib.mjs';
 const N = site.numbers;
-const stat = (k, label, ph, alt, i) => `<li class="folder stat" data-stat="${i}">${tab}<div class="folder-in"><div class="stat-photo">${img(`assets/img/photos/${ph}-duo.webp`, alt)}</div><p class="stat-num"><b data-live="${k}">${num(N[k])}+</b><span>${label}</span></p><div class="load" aria-hidden="true"><i></i></div></div></li>`;
+const stat = (k, label, ph, alt, i) => `<li class="folder stat" data-stat="${i}">${tab()}<div class="folder-in"><div class="stat-photo">${img(`assets/img/photos/${ph}.webp`, alt, { sizes: '(max-width:760px) 60vw, 24vw' })}</div><div class="glow" aria-hidden="true">${img(`assets/img/photos/${ph}.webp`, '', { sizes: '(max-width:760px) 60vw, 24vw' })}</div><div class="frost"><p class="stat-num"><b data-live="${k}">${num(N[k])}+</b><span>${label}</span></p><div class="load" aria-hidden="true"><i></i></div></div></div></li>`;
 const by = k => projects.find(p => p.slug === k);
 const record = [['asean-youth-summit', 'ASEAN'], ['code-the-future-2026', 'Hackathon'], ['tokopedia-academy', 'Tokopedia'], ['kola80rasi-2025', 'AI classes']];
 // Five topics we taught most in 2025, each with a free lesson or article that shows the level.
@@ -40,7 +40,7 @@ export default () => page({
 
 <section class="done" data-light="0.8,-0.35,-0.3,0.8">
  <div class="wrap done-head"><h2 data-tone-text>Our track <em>record</em></h2></div>
- <div class="drawer wrap">${record.map(([k, t], i) => { const p = by(k); return `<article class="file folder" style="--i:${i}">${tab}<span class="file-tab" aria-hidden="true">${t}</span><div class="folder-in"><div class="file-text"><ul class="facts">${p.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><a class="link" href="work.html#${p.slug}">Open the project ${icon('arrow-right')}</a></div><figure data-tone>${photo(p.photo, p.cover ? '' : `${p.title}: group photo from the project`, { sizes: '(max-width:760px) 92vw, 56vw' })}</figure></div></article>`; }).join('')}</div>
+ <div class="drawer wrap">${record.map(([k, t], i) => { const p = by(k); return `<article class="file folder" style="--i:${i}">${tab(t, ' aria-hidden="true"')}<div class="folder-in"><div class="glow" aria-hidden="true">${photo(p.photo, '', { sizes: '240px' })}</div><div class="file-text frost"><ul class="facts">${p.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul><h3>${esc(p.title)}</h3><p>${esc(p.summary)}</p><a class="link" href="work.html#${p.slug}">Open the project ${icon('arrow-right')}</a></div><figure data-tone>${photo(p.photo, p.cover ? '' : `${p.title}: group photo from the project`, { sizes: '(max-width:760px) 92vw, 56vw' })}</figure></div></article>`; }).join('')}</div>
 </section>
 
 <section class="press" data-light="0.8,0.2,-0.42,0.95">
@@ -68,7 +68,7 @@ export default () => page({
 <section class="route" data-light="0.3,0.9,-0.75,0.6" aria-labelledby="route-h"><div class="route-pin">
  <canvas class="map" role="img" aria-label="Map of South East Asia lighting up at each place we have taught"></canvas>
  <h2 id="route-h" class="wrap">From one city to <em>three</em></h2>
- <ol class="stops wrap">${site.timeline.map((s, i) => `<li class="stop folder" data-lon="${s.lon}" data-lat="${s.lat}"${s.wide ? ' data-wide' : ''} data-year="${s.year}">${tab}<div class="folder-in"><div class="stop-photo">${photo(s.photo, '', { sizes: '(max-width:760px) 40vw, 380px' })}</div><p class="stop-when">${esc(s.when)}<span>${esc(s.where)}</span></p><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></li>`).join('')}</ol>
+ <ol class="stops wrap">${site.timeline.map((s, i) => `<li class="stop folder" data-lon="${s.lon}" data-lat="${s.lat}"${s.wide ? ' data-wide' : ''} data-year="${s.year}">${tab()}<div class="folder-in"><div class="stop-photo${/cover/.test(s.photo) || projects.some(p => p.cover && p.photo === s.photo) ? ' is-cover' : ''}">${photo(s.photo, '', { sizes: '(max-width:760px) 40vw, 380px' })}</div><div class="frost"><p class="stop-when">${esc(s.when)}<span>${esc(s.where)}</span></p><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></div></li>`).join('')}</ol>
  <div class="years wrap">${site.timeline.map((s, i) => `<button type="button" data-go="${i}" aria-label="${esc(s.when)}, ${esc(s.where)}"><span>${i && site.timeline[i - 1].year === s.year ? '' : s.year}</span></button>`).join('')}<i class="years-now"></i></div>
 </div></section>
 
