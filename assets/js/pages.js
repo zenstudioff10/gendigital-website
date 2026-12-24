@@ -21,55 +21,21 @@
       chips.forEach(function (b) { b.addEventListener('click', function () { choose(b.dataset.section); morph(filter); setTimeout(refresh, 60); }); });
       /* A menu link to a section must work even when a filter is hiding it. */
       addEventListener('hashchange', function () { var y = document.getElementById(location.hash.slice(1)); if (y && y.hidden) { choose('all'); filter(); refresh(); y.scrollIntoView(); } });
-      var openCase = function (slug, card) {
-        var d = document.getElementById(slug); if (!d || d.tagName !== 'DIALOG' || d.open) return;
-        var im = card && $('.pf-photo', card), fig = $('figure', d), t;
-        if (im) im.style.viewTransitionName = 'case';
-        t = morph(function () { if (im) im.style.viewTransitionName = ''; fig.style.viewTransitionName = 'case'; d.showModal(); });
-        if (t) t.finished.then(function () { fig.style.viewTransitionName = ''; }); else fig.style.viewTransitionName = '';
-        history.replaceState(null, '', '#' + slug); if (GD.lenis) GD.lenis.stop();
-      };
-      var wire = function (d) { GD.dialog(d); d.addEventListener('close', function () { if ($('.case[open]')) return; history.replaceState(null, '', location.pathname + location.search); if (GD.lenis) GD.lenis.start(); });
-        $$('[data-step]', d).forEach(function (b) { b.addEventListener('click', function () { step(d, +b.dataset.step); }); });
-        d.addEventListener('keydown', function (e) { var k = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (k) { e.preventDefault(); step(d, k); } });
-      };
-      /* Next and previous flick through the folders that the filter is showing. */
-      var busy = false, html = document.documentElement;
-      var warm = function (d) { return Promise.race([Promise.all($$('img', d).map(function (i) { i.loading = 'eager'; return i.decode().catch(function () {}); })), new Promise(function (r) { setTimeout(r, 600); })]); };
-      var step = function (d, dir) {
-        var all = $$('.pf').filter(function (c) { return !c.closest('.yr').hidden; }).map(function (c) { return c.dataset.slug; });
-        var n = document.getElementById(all[(all.indexOf(d.id) + dir + all.length) % all.length]);
-        if (busy || !n || n === d) return; busy = true;
-        warm(n).then(function () {
-          if (!d.open) { busy = false; return; }
-          var a = $('.case-fold', d), b = $('.case-fold', n); html.dataset.step = dir > 0 ? 'next' : 'prev'; a.style.viewTransitionName = 'sheet'; n.classList.add('swap');
-          var t = morph(function () { a.style.viewTransitionName = ''; b.style.viewTransitionName = 'sheet'; n.showModal(); d.close(); n.scrollTop = 0; $('[data-step="' + dir + '"]', n).focus({ preventScroll: true }); history.replaceState(null, '', '#' + n.id); });
-          var end = function () { b.style.viewTransitionName = ''; n.classList.remove('swap'); delete html.dataset.step; busy = false; };
-          if (t) t.finished.then(end, end); else end();
-        });
-      };
-      $$('.case').forEach(wire);
-      document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.pf a'); if (!a) return; e.preventDefault(); openCase(a.hash.slice(1), a.parentNode); });
-      if (location.hash.length > 1) { var s0 = decodeURIComponent(location.hash.slice(1)), c0 = $('.pf[data-slug="' + CSS.escape(s0) + '"]'); Promise.resolve(GD.opened).then(function () { setTimeout(function () { if (c0) c0.scrollIntoView({ block: 'center' }); openCase(s0, c0); }, 350); }); }
+      if (location.hash.length > 1) { var s0 = decodeURIComponent(location.hash.slice(1)), c0 = $('.pf[data-slug="' + CSS.escape(s0) + '"]'); Promise.resolve(GD.opened).then(function () { if (c0) c0.scrollIntoView({ block: 'center', behavior: 'instant' }); GD.cases.open(s0); }); }
 
       /* Projects from the Google Sheet. All text goes in as text, never as HTML. */
       GD.addProjects = function (rows) {
         rows.forEach(function (p) {
-          var old = $('.pf[data-slug="' + CSS.escape(p.slug) + '"]'), base = $('.pf'), cs = $('.case');
-          var li = old || base.cloneNode(true), d = old ? document.getElementById(p.slug) : cs.cloneNode(true);
+          var old = $('.pf[data-slug="' + CSS.escape(p.slug) + '"]'), li = old || $('.pf').cloneNode(true);
+          GD.cases.fill(p);
           if (!old) {
             li.removeAttribute('data-enter'); li.removeAttribute('style'); // the copied folder may still be waiting for its entrance
-            li.dataset.slug = p.slug; li.dataset.section = p.section || 'service'; $('.pf-photo', li).classList.remove('is-cover'); $('a', li).href = '#' + p.slug; d.id = p.slug; d.removeAttribute('open'); $('h2', d).id = 't-' + p.slug; d.setAttribute('aria-labelledby', 't-' + p.slug); wire(d); $('#cases').appendChild(d);
-            if (!p.photo) p.photo = 'assets/img/photos/team-wall.webp';
+            li.dataset.slug = p.slug; li.dataset.section = p.section || 'service'; $('.pf-photo', li).classList.remove('is-cover'); $('a', li).href = '#' + p.slug;
             $('.yr-grid', document.getElementById(li.dataset.section)).prepend(li);
           } else if (p.section && p.section !== li.dataset.section) { li.dataset.section = p.section; $('.yr-grid', document.getElementById(p.section)).prepend(li); }
           var set = function (el, t) { if (el && t) el.textContent = t; };
-          set($('.pf-meta', li), p.date); set($('strong', li), p.title); set($('.pf-who b', li), p.partner || (old ? '' : 'GenDigital Academy')); set($('h2', d), p.title);
-          if (p.photo) [$('img', li)].concat($$('img', d)).forEach(function (im) { im.removeAttribute('srcset'); im.src = p.photo; im.alt = im.closest('figure') ? p.title : ''; });
-          set($('.case-date', d), p.date); set($('.case-who b', d), p.partner || (old ? '' : 'GenDigital Academy')); set($('.case-place b', d), p.place); if (p.place || !old) $('.case-place', d).hidden = !p.place;
-          if (!old) $('.case-in', d).classList.remove('is-cover');
-          if (p.summary) { $$('.case-text > p:not(.case-meta)', d).forEach(function (x) { x.remove(); }); p.summary.split(/\n+/).forEach(function (t) { var x = document.createElement('p'); x.textContent = t; $('.case-text', d).insertBefore(x, $('.facts', d)); }); if (!old) $('.facts', d).replaceChildren(); }
-          if (p.facts) $('.facts', d).replaceChildren.apply($('.facts', d), p.facts.split(/[;|]/).map(function (f) { var x = document.createElement('li'); x.textContent = f.trim(); return x; }));
+          set($('.pf-meta', li), p.date); set($('strong', li), p.title); set($('.pf-who b', li), p.partner || (old ? '' : 'GenDigital Academy'));
+          if (p.photo) { var im = $('img', li); im.removeAttribute('srcset'); im.src = p.photo; im.alt = ''; }
         });
         filter(); refresh();
       };

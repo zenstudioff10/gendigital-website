@@ -39,7 +39,7 @@
   /* 1. The light: a fixed background of curved, glowing sheets.
      Sections steer it with data-light="brightness,angle,position,strength,centred(0 or 1)". */
   GD.light = (function () {
-    var api = { set: function () {}, flash: function () {}, ok: false };
+    var api = { set: function () {}, flash: function () {}, rest: function () {}, ok: false };
     var cv = $('#light'); if (!cv) return api;
     var gl; try { gl = cv.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); } catch (e) {}
     if (!gl) return api;
@@ -72,10 +72,11 @@
       gl.uniform1f(pr.u('b'), cur.b); gl.uniform1f(pr.u('a'), cur.a + lean); gl.uniform3f(pr.u('c'), pt.x, pt.y, pt.z); gl.uniform1f(pr.u('o'), cur.o);
       gl.uniform1f(pr.u('k'), cur.k); gl.uniform1f(pr.u('m'), cur.m); gl.uniform1f(pr.u('f'), flash); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
+    var still = false;
     function tick(now) {
       if (!vis) return;
       requestAnimationFrame(tick);
-      if (now - last < 30) return;
+      if (still || now - last < 30) return;
       var dt = Math.min(0.1, (now - last) / 1000); last = now; T += dt * 0.35;
       var e = 1 - Math.pow(0.04, dt);
       for (var n in cur) cur[n] += (to[n] - cur[n]) * e;
@@ -85,6 +86,7 @@
     }
     api.ok = true;
     api.set = function (b, a, o, k, m) { to = { b: b, a: a, o: o, k: k, m: m || 0 }; if (GD.reduce) { cur = to; draw(); } };
+    api.rest = function (on) { still = on; last = performance.now(); };
     api.flash = function (v) { if (!GD.reduce) flash = Math.max(flash, v); };
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); vis = false; cv.style.display = 'none'; });
     addEventListener('resize', size); size();
@@ -299,6 +301,9 @@
   }
 
   GD.ready = true;
+  /* A page change can skip its transition, for example on a slow phone. That is fine and not an error. */
+  ['pagereveal', 'pageswap'].forEach(function (n) { addEventListener(n, function (e) { var t = e.viewTransition; if (t) [t.ready, t.finished].forEach(function (p) { p.catch(function () {}); }); }); });
+
   function init() { nav(); if (GD.page) GD.page(); if (GD.motion) GD.motion(); reveals(); wordmark(); press(); if (window.ScrollTrigger) { document.fonts.ready.then(function () { ScrollTrigger.refresh(); }); addEventListener('load', function () { ScrollTrigger.refresh(); }); } }
   if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', init); else init();
 })();

@@ -13,7 +13,7 @@ const discs = [
 ];
 const pile = [['isco', 'isco'], ['saab-shares-2025'], ['ysbm'], ['sahabat-anak'], ['payon-citi', 'payon-certificates'], ['genera81-digital-2026']];
 export default () => page({
-  file: 'index.html', active: 'index.html', cls: 'home', scripts: ['map-dots', 'pixel', 'home'],
+  file: 'index.html', active: 'index.html', cls: 'home', scripts: ['cases', 'map-dots', 'pixel', 'home'],
   title: 'GenDigital Academy | Raised to raise, taught to teach, changed to change',
   desc: 'A student-run non-profit teaching AI, coding and digital literacy to underprivileged children across Indonesia. 8,300+ learners since 2018.',
   body: `
