@@ -11,10 +11,17 @@
   /* The moving light rests behind an open folder, so the blur does not have to be worked out again on every frame. */
   var rest = function (on) { if (GD.light && GD.light.rest) GD.light.rest(on); if (GD.lenis) GD.lenis[on ? 'stop' : 'start'](); };
 
+  /* Until the large photo has arrived, the folder shows the one that is already on the card. */
+  function stand(d, from) {
+    var f = $('figure', d), big = f && $('img', f), small = from && ($('figure img', from) || $('img', from)); if (!big || !small || !small.currentSrc || (big.complete && big.naturalWidth)) return;
+    f.style.background = 'url("' + small.currentSrc + '") ' + (getComputedStyle(big).objectPosition || '50% 50%') + ' / cover no-repeat';
+    big.decode().catch(function () {}).then(function () { f.style.background = ''; });
+  }
+
   function open(slug, from, link) {
     var d = get(slug); if (!d || $('.case[open]')) return;
     var a = from && from.getBoundingClientRect(); opener = link || null; // Safari does not focus a link on click, so remember it here
-    rest(true); d.showModal(); d.scrollTop = 0; address(slug);
+    stand(d, from); rest(true); d.showModal(); d.scrollTop = 0; address(slug);
     if (!here) { history.pushState({ project: slug }, ''); pushed = true; }
     if (GD.reduce) return;
     var b = d.getBoundingClientRect(), s = a ? GD.clamp(a.width / b.width, 0.45, 1) : 0.96;
@@ -85,9 +92,12 @@
   GD.addProjects = function (rows) { extra = rows; if ($('#cases')) rows.forEach(fill); };
   var soon = function () { load().catch(function () {}); };
   addEventListener('load', function () { setTimeout(function () { if (window.requestIdleCallback) requestIdleCallback(soon, { timeout: 3000 }); else soon(); }, 1500); });
+  /* Fetch a project's photo when its card comes into view, so it is there before the click. Not on a data saver. */
+  var seen = 'IntersectionObserver' in window && !(navigator.connection && navigator.connection.saveData) && new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { seen.unobserve(e.target); e.target.dispatchEvent(new Event('near')); } }); });
   links.forEach(function (a) {
+    if (seen) seen.observe(a);
     var slug = a.hash.slice(1), ready = function () { load().then(function () { var d = get(slug); if (d) warm(d); }).catch(function () {}); };
-    a.addEventListener('pointerenter', ready); a.addEventListener('focus', ready); a.addEventListener('touchstart', ready, { passive: true });
+    a.addEventListener('near', ready); a.addEventListener('pointerenter', ready); a.addEventListener('focus', ready); a.addEventListener('touchstart', ready, { passive: true });
   });
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href^="work.html#"]');
