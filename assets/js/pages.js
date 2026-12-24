@@ -4,7 +4,7 @@
   var GD = (window.GD = window.GD || {});
   GD.page = function () {
     var $ = GD.$, $$ = GD.$$, q = new URLSearchParams(location.search);
-    var morph = function (fn) { if (document.startViewTransition && !GD.reduce) return document.startViewTransition(fn); fn(); return null; };
+    var morph = function (fn) { if (!document.startViewTransition || GD.reduce) { fn(); return null; } var c = document.documentElement.classList; c.add('morph'); var t = document.startViewTransition(fn); t.ready.catch(function () {}); t.finished.then(function () { c.remove('morph'); }, function () { c.remove('morph'); }); return t; };
     var refresh = function () { if (window.ScrollTrigger) ScrollTrigger.refresh(); };
     function tabs(list, on) {
       var ts = $$('[role=tab]', list);
@@ -32,7 +32,7 @@
       var wire = function (d) { GD.dialog(d); d.addEventListener('close', function () { history.replaceState(null, '', location.pathname + location.search); if (GD.lenis) GD.lenis.start(); }); };
       $$('.case').forEach(wire);
       document.addEventListener('click', function (e) { var a = e.target.closest && e.target.closest('.pf a'); if (!a) return; e.preventDefault(); openCase(a.hash.slice(1), a.parentNode); });
-      if (location.hash.length > 1) { var s0 = decodeURIComponent(location.hash.slice(1)), c0 = $('.pf[data-slug="' + CSS.escape(s0) + '"]'); Promise.resolve(GD.opened).then(function () { setTimeout(function () { if (c0) c0.scrollIntoView({ block: 'center' }); openCase(s0, c0); }, 350); }); }
+      if (location.hash.length > 1) { var s0 = decodeURIComponent(location.hash.slice(1)), c0 = $('.pf[data-slug="' + CSS.escape(s0) + '"]'); Promise.all([GD.opened, window.gdTurn]).then(function () { setTimeout(function () { if (c0) c0.scrollIntoView({ block: 'center' }); openCase(s0, c0); }, 350); }); }
 
       /* Projects from the Google Sheet. All text goes in as text, never as HTML. */
       GD.addProjects = function (rows) {
@@ -40,6 +40,7 @@
           var old = $('.pf[data-slug="' + CSS.escape(p.slug) + '"]'), base = $('.pf'), cs = $('.case');
           var li = old || base.cloneNode(true), d = old ? document.getElementById(p.slug) : cs.cloneNode(true);
           if (!old) {
+            li.removeAttribute('data-enter'); li.removeAttribute('style'); // the copied folder may still be waiting for its entrance
             li.dataset.slug = p.slug; li.dataset.section = p.section || 'service'; $('.pf-photo', li).classList.remove('is-cover'); $('a', li).href = '#' + p.slug; d.id = p.slug; d.removeAttribute('open'); $('h2', d).id = 't-' + p.slug; d.setAttribute('aria-labelledby', 't-' + p.slug); wire(d); $('#cases').appendChild(d);
             if (!p.photo) p.photo = 'assets/img/photos/team-wall.webp';
             $('.yr-grid', document.getElementById(li.dataset.section)).prepend(li);
@@ -67,6 +68,18 @@
         pts.forEach(function (p) { var x = X(p[0]), y = Y(p[1]); if (y < 0 || y > H) return; var l = p[3] * glow * (hot < 0 || p[4] === hot ? 1 : 0.35); c.fillStyle = l > 0.06 ? 'rgba(255,255,255,' + (0.3 + 0.7 * l).toFixed(2) + ')' : p[2] ? 'rgba(113,156,188,.28)' : 'rgba(113,156,188,.62)'; c.beginPath(); c.arc(x, y, r * (1 + l * 0.5) * (p[2] ? 0.8 : 1), 0, 6.29); c.fill(); });
         ps.forEach(function (p) { p.el.style.transform = 'translate(' + X(p.x) + 'px,' + Y(p.y) + 'px)'; });
       };
+      // Land under the cursor lights up. Drawn on its own layer, so the big map is not painted again.
+      if (GD.fine && !GD.reduce) {
+        var over = document.createElement('canvas'), hand = null, due = false; over.setAttribute('aria-hidden', 'true'); cv.after(over);
+        var lens = function () {
+          due = false; var W = wm.clientWidth, H = wm.clientHeight, d = Math.min(1.75, devicePixelRatio || 1), slim = W < 761, x0 = slim ? 96 : 91, x1 = slim ? 126 : 143, z = W / (x1 - x0), cy = slim ? 0.5 : 0.6, r = Math.max(1.1, z * D.s * 0.3), c = over.getContext('2d');
+          if (over.width !== Math.round(W * d) || over.height !== Math.round(H * d)) { over.width = Math.round(W * d); over.height = Math.round(H * d); }
+          c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H); if (!hand) return; c.fillStyle = '#fff';
+          pts.forEach(function (p) { var x = (p[0] - x0) * z, y = H / 2 - (p[1] - cy) * z, ax = x - hand.x, ay = y - hand.y, q = Math.sqrt(ax * ax + ay * ay); if (q > 130) return; var n = 1 - q / 130; c.globalAlpha = n * 0.95; c.beginPath(); c.arc(x, y, r * (1 + n * 0.75), 0, 6.29); c.fill(); }); c.globalAlpha = 1;
+        };
+        var ask = function () { if (!due) { due = true; requestAnimationFrame(lens); } };
+        wm.addEventListener('pointermove', function (e) { var b = wm.getBoundingClientRect(); hand = { x: e.clientX - b.left, y: e.clientY - b.top }; ask(); }, { passive: true }); wm.addEventListener('pointerleave', function () { hand = null; ask(); });
+      }
       ps.forEach(function (p, i) { p.el.addEventListener('pointerenter', function () { hot = i; paint(); }); p.el.addEventListener('pointerleave', function () { hot = -1; paint(); }); });
       addEventListener('resize', paint); if (GD.reduce) { glow = 1; paint(); wm.classList.add('on'); } else { paint(); new IntersectionObserver(function (e) { if (e[0].isIntersecting && !on) { on = true; wm.classList.add('on'); GD.run(1600, function (k) { glow = GD.ease(k); paint(); }); } }, { threshold: 0.4 }).observe(wm); }
     }
@@ -74,7 +87,8 @@
     /* Growth: each branch as the brightest point on its own piece of the map. */
     $$('.spot').forEach(function (box) {
       if (!GD.mapDots) return;
-      var cv = $('canvas', box), D = GD.mapDots, lon = +box.dataset.lon, lat = +box.dataset.lat, pts = [], seen = false, k = 0;
+      var cv = $('canvas', box), D = GD.mapDots, lon = +box.dataset.lon, lat = +box.dataset.lat, pts = [], seen = false, k = 0, near = { x: -999, y: -999, tx: -999, ty: -999 };
+      if (GD.fine && !GD.reduce) { box.addEventListener('pointermove', function (e) { var b = box.getBoundingClientRect(); if (near.tx < -900) { near.x = e.clientX - b.left; near.y = e.clientY - b.top; } near.tx = e.clientX - b.left; near.ty = e.clientY - b.top; }, { passive: true }); box.addEventListener('pointerleave', function () { near.tx = near.ty = near.x = near.y = -999; }); }
       D.indonesia.split(';').forEach(function (row) {
         var a = row.split(':'), j = +a[0], y = D.y0 + j * D.h; if (Math.abs(y - lat) > 6) return;
         a[1].split(',').forEach(function (s) { var u = s.split('-'); for (var i = +u[0]; i <= +(u[1] || u[0]); i++) { var x = D.x0 + i * D.s + (j % 2 ? D.s / 2 : 0); if (Math.abs(x - lon) < 7) pts.push([x, y, Math.sqrt((x - lon) * (x - lon) + (y - lat) * (y - lat))]); } });
@@ -82,7 +96,8 @@
       var draw = function (t) {
         var w = box.clientWidth, h = box.clientHeight, d = Math.min(1.75, devicePixelRatio || 1); if (cv.width !== Math.round(w * d)) { cv.width = Math.round(w * d); cv.height = Math.round(h * d); }
         var c = cv.getContext('2d'), z = w / 7.5, cx = w / 2, cy = h * 0.56, r = z * D.s * 0.36; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, w, h);
-        pts.forEach(function (p) { var l = Math.max(0, 1 - p[2] / 1.7) * k, v = [113, 156, 188].map(function (q) { return Math.round(q + (255 - q) * l); }); c.fillStyle = 'rgba(' + v + ',' + (0.4 + 0.6 * l).toFixed(2) + ')'; c.beginPath(); c.arc((p[0] - lon) * z + cx, cy - (p[1] - lat) * z, r * (0.72 + l * 0.42), 0, 6.29); c.fill(); });
+        near.x += (near.tx - near.x) * 0.25; near.y += (near.ty - near.y) * 0.25;
+        pts.forEach(function (p) { var l = Math.max(0, 1 - p[2] / 1.7) * k, x = (p[0] - lon) * z + cx, y = cy - (p[1] - lat) * z, ax = x - near.x, ay = y - near.y, aq = Math.sqrt(ax * ax + ay * ay); if (aq < 120) { var n = 1 - aq / 120; x += ax / (aq + 4) * n * n * 24; y += ay / (aq + 4) * n * n * 24; l = Math.max(l, n * 0.9); } var v = [113, 156, 188].map(function (q) { return Math.round(q + (255 - q) * l); }); c.fillStyle = 'rgba(' + v + ',' + (0.4 + 0.6 * l).toFixed(2) + ')'; c.beginPath(); c.arc(x, y, r * (0.72 + l * 0.42), 0, 6.29); c.fill(); });
         c.lineCap = 'round'; c.lineWidth = Math.max(5, w * 0.012);
         for (var g = 0; g < 3; g++) { var ph = GD.reduce ? 0 : (t / 1700 + 1 - g * 0.16) % 1; c.strokeStyle = 'rgba(255,255,255,' + (k * (0.35 + 0.65 * Math.pow(1 - ph, 2))).toFixed(2) + ')'; c.beginPath(); c.arc(cx, cy - r * 2, w * (0.07 + g * 0.052), -Math.PI * 0.78, -Math.PI * 0.22); c.stroke(); }
       };

@@ -69,3 +69,15 @@ GSAP and ScrollTrigger, Lenis, Phosphor Icons, Inter Tight, Poppins, Rosarivo.
 ## Loading screen
 
 `assets/js/load.js` shows the logo sharpening from pixels, once per visit (per browser tab). Change `MIN` at the top of that file for how long the logo takes to sharpen, in milliseconds. To see it again while testing, open the site in a new tab.
+
+## Motion
+
+| File | What it does |
+|---|---|
+| `assets/js/swarm.js` | Home: one point of light per learner flies from the slogan into the numbers, the map and the three photos. The amount follows the learner number, also when it comes from the Google Sheet. |
+| `assets/js/motion.js` | All pages: entrances, counting numbers, the learner circles, draggable video rows, buttons that lean to the cursor. |
+| `assets/js/pixel.js` | The slogan and headings that break into pixels under the cursor. |
+| `assets/js/turn.js` | The change between pages, growing in squares from the place you clicked. |
+| `assets/js/core.js` | Background light and the photo effect. |
+
+Visitors who ask their device for less motion get the same pages without these animations.

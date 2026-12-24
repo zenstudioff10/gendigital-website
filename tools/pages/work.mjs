@@ -8,7 +8,7 @@ export default () => page({
   body: `
 <section class="top say" data-light="0.8,-0.4,-0.1,0.7"><div class="wrap"><h1 class="say-line"><b data-live="learners">${num(N.learners)}+</b> learners in <b data-live="locations">${N.locations}+</b> locations, with <b data-live="collaborations">${N.collaborations}+</b> <em>collaborations</em></h1><p class="live-inline" data-live-status hidden>Live from our records</p>
 <div class="chips" role="group" aria-label="Filter projects"><button type="button" class="chip" data-section="all" aria-pressed="true">Everything</button>${SECTIONS.map(s => `<button type="button" class="chip" data-section="${s[0]}" aria-pressed="false">${s[1]}</button>`).join('')}</div><p class="sr" aria-live="polite" id="count"></p></div></section>
-<div class="wrap years-list" data-light="0.7,0.5,-0.4,0.75">${SECTIONS.map(([k, , h, d]) => `<section class="yr yr-${k}" id="${k}" data-section="${k}"><div class="yr-n"><h2 data-tone-text>${h}</h2><p>${d}</p></div><ul class="yr-grid">${projects.filter(p => p.section === k).map(card).join('')}</ul></section>`).join('')}</div>
-<section class="wrap fund-link" data-light="0.8,-0.5,-0.4,0.9"><p class="lead">Fundraisers and partners keep these classes going.</p>${btn('fundraising.html', 'See our fundraisers', { ghost: 1 })}</section>
+<div class="wrap years-list" data-light="0.62,0.5,-0.4,0.66">${SECTIONS.map(([k, , h, d]) => `<section class="yr yr-${k}" id="${k}" data-section="${k}"><div class="yr-n"><h2 data-tone-text>${h}</h2><p>${d}</p></div><ul class="yr-grid">${projects.filter(p => p.section === k).map(card).join('')}</ul></section>`).join('')}</div>
+<section class="wrap fund-link" data-light="0.62,-0.5,-0.4,0.66"><p class="lead">Fundraisers and partners keep these classes going.</p>${btn('fundraising.html', 'See our fundraisers', { ghost: 1 })}</section>
 <div id="cases">${projects.map(sheet).join('')}</div>`
 });

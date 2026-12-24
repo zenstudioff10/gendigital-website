@@ -15,20 +15,21 @@
   GD.expo = function (t) { return t >= 1 ? 1 : 1 - Math.pow(2, -10 * t); };
   var dpr = function () { return Math.min(window.devicePixelRatio || 1, 2); };
 
-  function program(gl, fs) {
+  function program(gl, fs, vs) {
     var p = gl.createProgram();
-    [[gl.VERTEX_SHADER, 'attribute vec2 q;varying vec2 v;void main(){v=q*.5+.5;gl_Position=vec4(q,0.,1.);}'], [gl.FRAGMENT_SHADER, fs]].forEach(function (d) {
+    [[gl.VERTEX_SHADER, vs || 'attribute vec2 q;varying vec2 v;void main(){v=q*.5+.5;gl_Position=vec4(q,0.,1.);}'], [gl.FRAGMENT_SHADER, fs]].forEach(function (d) {
       var s = gl.createShader(d[0]);
       gl.shaderSource(s, d[1]); gl.compileShader(s);
       if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
       gl.attachShader(p, s);
     });
     gl.linkProgram(p); gl.useProgram(p);
-    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0); gl.bindAttribLocation(p, 0, 'q');
-    var loc = gl.getAttribLocation(p, 'q');
-    gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    if (!vs) {
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+      var loc = gl.getAttribLocation(p, 'q');
+      gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    }
     var cache = {};
     p.u = function (n) { return n in cache ? cache[n] : (cache[n] = gl.getUniformLocation(p, n)); };
     return p;
@@ -45,23 +46,23 @@
     if (!gl) return api;
     // n: on narrow screens text fills the width, so the beams are dimmer there.
     // Colours are the five from the brand PDF, in order: near black, #101922, #194766, #719cbc, #abbfd6, white.
-    var FS = 'precision highp float;varying vec2 v;uniform vec2 r;uniform float t,b,a,o,k,f,m;' +
+    var FS = 'precision highp float;varying vec2 v;uniform vec2 r;uniform vec3 c;uniform float t,b,a,o,k,f,m;' +
       'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}' +
       'vec3 pal(float x){vec3 c=mix(vec3(.027,.039,.059),vec3(.063,.098,.133),smoothstep(0.,.16,x));' +
       'c=mix(c,vec3(.098,.278,.4),smoothstep(.12,.42,x));c=mix(c,vec3(.443,.612,.737),smoothstep(.4,.7,x));' +
       'c=mix(c,vec3(.671,.749,.839),smoothstep(.66,.86,x));return mix(c,vec3(.95,.957,.98),smoothstep(.84,1.06,x));}' +
       // one broad curved beam: bright core, long soft fall on one side, short fall on the other
       'float beam(vec2 p,float off,float bend,float lo,float hi){float d=p.y-(off+bend*p.x*p.x+.05*sin(p.x*1.9+t*.5));float w=d>0.?hi:lo;return exp(-d*d/(w*w));}' +
-      'void main(){vec2 p=(v-.5)*vec2(r.x/r.y,1.);float s=sin(a),c=cos(a);vec2 q=mat2(c,-s,s,c)*p;' +
+      'void main(){vec2 p=(v-.5)*vec2(r.x/r.y,1.),u=p-c.xy;float near=c.z*exp(-dot(u,u)*7.);p-=u*near;float s=sin(a),g=cos(a);vec2 q=mat2(g,-s,s,g)*p;' +
       'float side=k*(beam(q,o+.04*sin(t*.3),.38,.2,.5)*.98+beam(q*vec2(1.,-1.),o+.78,.22,.09,.26)*.3);' +
       // centred pages: a dark lens in the middle with the beam bent around it, as on the PDF poster
       'float d=length((q-vec2(.16,.1+.03*sin(t*.4)))*vec2(.62,1.))-(.62+o+.02*sin(q.x*2.+t*.5));float ring=k*1.08*exp(-d*d/(d>0.?.09:.05));' +
       // words sit on the dark part: left aligned pages keep the bright core to the right
       'side*=mix(.5,1.,smoothstep(.42,.98,v.x)*smoothstep(.1,.8,v.y));ring*=mix(.42,1.,clamp(smoothstep(.43,.52,abs(v.x-.5))+smoothstep(.3,.02,v.y)*smoothstep(.12,.5,abs(v.x-.5))+smoothstep(.9,1.,v.y)*.3,0.,1.));' +
-      'float n=smoothstep(1.1,.7,r.x/r.y);side*=1.-.5*n;ring*=1.-.16*n;float x=b*.1*(.4+.8*v.y)+mix(side,ring,m)+f*exp(-dot(p,p)*2.2);' +
+      'float n=smoothstep(1.1,.7,r.x/r.y);side*=1.-.5*n;ring*=1.-.16*n;float x=b*.1*(.4+.8*v.y)+mix(side,ring,m)+f*exp(-dot(p,p)*2.2)+near*.07;' +
       'gl_FragColor=vec4(pal(x)+(h(gl_FragCoord.xy+t)-.5)*.02,1.);}';
     var pr; try { pr = program(gl, FS); } catch (e) { return api; }
-    var cur = { b: 1, a: -0.5, o: 0, k: 1, m: 0 }, to = { b: 1, a: -0.5, o: 0, k: 1, m: 0 }, flash = 0, last = 0, T = 20, vis = true;
+    var cur = { b: 1, a: -0.5, o: 0, k: 1, m: 0 }, to = { b: 1, a: -0.5, o: 0, k: 1, m: 0 }, flash = 0, last = 0, T = 20, vis = true, lean = 0, pt = { x: 0, y: 0, z: 0, tx: 0, ty: 0, tz: 0 };
     function size() {
       var s = Math.min(0.5, 900 / innerWidth);
       cv.width = Math.max(2, Math.round(innerWidth * s)); cv.height = Math.max(2, Math.round(innerHeight * s));
@@ -69,7 +70,7 @@
     }
     function draw() {
       gl.uniform2f(pr.u('r'), cv.width, cv.height); gl.uniform1f(pr.u('t'), T);
-      gl.uniform1f(pr.u('b'), cur.b); gl.uniform1f(pr.u('a'), cur.a); gl.uniform1f(pr.u('o'), cur.o);
+      gl.uniform1f(pr.u('b'), cur.b); gl.uniform1f(pr.u('a'), cur.a + lean); gl.uniform3f(pr.u('c'), pt.x, pt.y, pt.z); gl.uniform1f(pr.u('o'), cur.o);
       gl.uniform1f(pr.u('k'), cur.k); gl.uniform1f(pr.u('m'), cur.m); gl.uniform1f(pr.u('f'), flash); gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     function tick(now) {
@@ -79,13 +80,16 @@
       var dt = Math.min(0.1, (now - last) / 1000); last = now; T += dt * 0.35;
       var e = 1 - Math.pow(0.04, dt);
       for (var n in cur) cur[n] += (to[n] - cur[n]) * e;
-      flash *= Math.pow(0.015, dt); draw();
+      flash *= Math.pow(0.015, dt);
+      var w = 1 - Math.pow(0.006, dt); pt.x += (pt.tx - pt.x) * w; pt.y += (pt.ty - pt.y) * w; pt.z += (pt.tz - pt.z) * w * 0.6; pt.tz += (0.3 - pt.tz) * w * 0.25 * (pt.tz ? 1 : 0);
+      lean += ((GD.lenis ? GD.clamp(GD.lenis.velocity * 0.0045, -0.16, 0.16) : 0) - lean) * w * 0.7; draw();
     }
     api.ok = true;
     api.set = function (b, a, o, k, m) { to = { b: b, a: a, o: o, k: k, m: m || 0 }; if (GD.reduce) { cur = to; draw(); } };
     api.flash = function (v) { if (!GD.reduce) flash = Math.max(flash, v); };
     cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); vis = false; cv.style.display = 'none'; });
     addEventListener('resize', size); size();
+    if (GD.fine && !GD.reduce) addEventListener('pointermove', function (e) { pt.tx = (e.clientX / innerWidth - 0.5) * innerWidth / innerHeight; pt.ty = 0.5 - e.clientY / innerHeight; pt.tz = Math.min(0.62, Math.max(pt.tz, 0.3) + (Math.abs(e.movementX) + Math.abs(e.movementY)) * 0.004); }, { passive: true });
     var first = $('[data-light]'); if (first) { var d = first.dataset.light.split(',').map(Number); cur = { b: d[0], a: d[1], o: d[2], k: d[3], m: d[4] || 0 }; to = cur; cur = Object.assign({}, cur); }
     if (GD.reduce) draw();
     else {
@@ -275,10 +279,10 @@
       es.forEach(function (e) {
         if (!e.isIntersecting) return; io.unobserve(e.target); var el = e.target;
         if (el.hasAttribute('data-tone-text')) GD.toneText(el); else if (el.hasAttribute('data-tone')) GD.toneImage(el);
-        else { var i = +el.dataset.rise || 0; el.style.transitionDelay = i * 70 + 'ms'; el.classList.add('on'); }
+        else { if (el.dataset.rise) el.style.transitionDelay = el.dataset.rise * 70 + 'ms'; el.classList.add('on'); }
       });
     }, { rootMargin: '0px 0px -12% 0px', threshold: 0.12 });
-    GD.watch = function (c) { $$('[data-tone-text],[data-tone],[data-rise]', c).forEach(function (el) { if (!el.hasAttribute('data-hold')) io.observe(el); }); };
+    GD.watch = function (c) { $$('[data-tone-text],[data-tone],[data-rise],[data-enter]', c).forEach(function (el) { if (!el.hasAttribute('data-hold')) io.observe(el); }); };
     Promise.all([document.fonts.ready, GD.opened]).then(function () { GD.watch(document); });
   }
 
@@ -296,6 +300,6 @@
   }
 
   GD.ready = true;
-  function init() { nav(); if (GD.page) GD.page(); reveals(); wordmark(); press(); if (window.ScrollTrigger) { document.fonts.ready.then(function () { ScrollTrigger.refresh(); }); addEventListener('load', function () { ScrollTrigger.refresh(); }); } }
+  function init() { nav(); if (GD.page) GD.page(); if (GD.motion) GD.motion(); reveals(); wordmark(); press(); if (window.ScrollTrigger) { document.fonts.ready.then(function () { ScrollTrigger.refresh(); }); addEventListener('load', function () { ScrollTrigger.refresh(); }); } }
   if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', init); else init();
 })();

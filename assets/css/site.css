@@ -1,6 +1,6 @@
 /* GenDigital Academy
    Shape rule: buttons and controls are pills, folders and panels use 22px, photos inside them 14px.
-   Layers: light 0, grain 1, page 2, header 50, loading screen 100, dialog on top. */
+   Layers: light 0, grain 1, page 2, pixels 4, header 50, loading screen 100, dialog on top. */
 /* TT Interphases: when you have the licensed file, put it in assets/fonts and remove the comment marks below.
 @font-face { font-family: 'TT Interphases'; src: url(../fonts/TTInterphases-Bold.woff2) format('woff2'); font-weight: 400 800; font-display: swap; }
 */
@@ -135,6 +135,9 @@ dialog.closing { animation: out .24s both var(--io); } dialog.closing::backdrop 
 .bang-big { position: absolute; inset: 0; pointer-events: none; z-index: 3; display: none; }
 .big { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; font-family: var(--head); font-weight: 700; line-height: .84; letter-spacing: -.07em; will-change: transform; }
 .big b, .big span { display: block; padding: 0 .08em; background: linear-gradient(100deg, #fff 20%, #d5dfea 50%, #fff 80%); -webkit-background-clip: text; background-clip: text; } .big b { font-size: min(27vw, 52vh); font-variant-numeric: tabular-nums; } .big span { font-size: min(8vw, 15vh); letter-spacing: -.05em; line-height: 1.1; }
+/* The pixels, see assets/js/swarm.js. Above the page, below the menu. */
+#swarm { position: fixed; left: 0; top: 0; width: 100%; height: 100vh; height: 100lvh; pointer-events: none; z-index: 4; visibility: hidden; }
+.is-swarm { height: 380vh; } .is-swarm .bang-pin { min-height: 100svh; } .is-swarm .bang-big { display: block; } .is-swarm .big b { visibility: hidden; font-size: min(24.5vw, 50vh); } .is-swarm .big:last-child { place-content: end center; padding-bottom: 5vh; } .is-swarm .big:last-child b { font-size: min(21vw, 25vh); } .is-swarm .big:last-child span { font-size: min(7vw, 9vh); } .is-swarm .big span, .is-swarm .stat { opacity: 0; } .is-swarm .stat-photo { background: var(--deep); }
 .live-note { position: absolute; bottom: 22px; left: 0; right: 0; text-align: center; font-size: .9rem; color: #fff; }
 
 /* who */
@@ -237,8 +240,9 @@ dialog.closing { animation: out .24s both var(--io); } dialog.closing::backdrop 
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) { .glass { -webkit-backdrop-filter: none; backdrop-filter: none; background: #194766; } }
-::view-transition-old(root) { animation: vt-out .28s var(--io) both; } ::view-transition-new(root) { animation: vt-in .6s var(--out) both; }
-@keyframes vt-out { to { opacity: 0; filter: blur(14px) brightness(1.5); } } @keyframes vt-in { from { opacity: 0; filter: blur(14px) brightness(1.5); } }
+/* page change: squares, see assets/js/turn.js. Changes inside one page only fade. */
+::view-transition-old(root) { animation: fade .24s var(--io) reverse both; } ::view-transition-new(root) { animation: fade .4s var(--out) both; }
+.turn::view-transition-old(root), .turn::view-transition-new(root) { animation: none; mix-blend-mode: normal; } .turn::view-transition-group(bar) { animation-duration: .5s; }
 
 /* ---------- inner pages ---------- */
 [hidden] { display: none !important; }
@@ -273,7 +277,7 @@ dialog.closing { animation: out .24s both var(--io); } dialog.closing::backdrop 
 
 /* numbers line, community pile, map */
 .say-line { font-size: clamp(2.7rem, 8.6vw, 8.8rem) !important; text-transform: none; line-height: 1.07 !important; } .say-line b { font-variant-numeric: tabular-nums; background: linear-gradient(100deg, #fff, #abbfd6 60%, #fff); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; padding-right: .06em; } .live-inline { margin-top: 20px; }
-.pile-sec { padding: 12vh 0; } .pile { display: grid; grid-template-columns: repeat(12, 1fr); margin-top: 9vh; }
+.pile-sec { padding: 12vh 0; } .pile { position: relative; display: grid; grid-template-columns: repeat(12, 1fr); margin-top: 9vh; }
 .snap a { position: relative; display: block; text-decoration: none; color: #194766; background: #fff; padding: 14px 14px 20px; border-radius: var(--r); box-shadow: 0 24px 50px rgb(10 17 24 / .4); transform: rotate(var(--t)); transition: transform .6s var(--out); } .snap-ph { display: block; border-radius: 14px; overflow: hidden; } .snap-ph img { width: 100%; aspect-ratio: 4/3; object-fit: cover; object-position: 50% 40%; filter: grayscale(1) contrast(1.02) brightness(1.22); transition: filter .6s; }
 .snap-ph.is-cover img { filter: none; object-position: 0 50%; } .pile-more { margin-top: 9vh; display: flex; justify-content: center; }
 .snap-t { display: grid; gap: 4px; padding: 14px 6px 0; line-height: 1.45; font-size: .95rem; } .snap-t strong { font: 700 1.35rem/1.1 var(--head); letter-spacing: -.02em; color: var(--ink); }
@@ -389,6 +393,7 @@ dialog.closing { animation: out .24s both var(--io); } dialog.closing::backdrop 
 }
 @media (prefers-reduced-motion: reduce) { .reel-run { animation: none; } .where-map li span { opacity: 1; } }
 
+@media (max-width: 760px) and (orientation: portrait) { .is-swarm .big:last-child { place-content: center; padding: 20svh 0 0; } }
 @media (max-width: 760px) {
   .bento { grid-template-columns: 1fr; gap: 12px; } .bento li { grid-column: 1; grid-row: auto; } .c-muri { min-height: 0; } .bento figure { min-height: 0; aspect-ratio: 4/3; flex: none; } .c-wvi a { grid-template-columns: 1fr; padding-bottom: 20px; } .c-faye a { padding-top: 34px; } .c-umn b { font-size: 34vw; }
   .year, .nat { padding: 14vh 0; } .orbs { --max: 39vw; gap: 8px; } .orb { font-size: .92rem; } .branch-in { grid-template-columns: 1fr; } .branch.flip .spot { order: 0; } .branch { padding: 10vh 0 4vh; } .branch h2 { font-size: 14vw; } .spot { width: 84%; margin-inline: auto; } .nat-n { flex-direction: column; align-items: center; gap: 26px; } .nat-n b { font-size: 25vw; }
@@ -402,3 +407,36 @@ dialog.closing { animation: out .24s both var(--io); } dialog.closing::backdrop 
 }
 
 .stick { position: sticky; top: 0; }
+
+/* ---------- motion, see assets/js/motion.js ---------- */
+.nav { transition: transform .55s var(--out); } .bar.away .nav { transform: translateY(-110px); }
+.btn { transition: transform .2s var(--out), translate .45s var(--out); } .round { transition: background .25s, transform .2s var(--out), translate .45s var(--out); }
+
+/* Entrances. --n is the place in the row. Keyframes, so hover effects keep their own timing afterwards. */
+.js [data-enter]:not(.on) { opacity: 0; }
+.js [data-enter].on { animation: rise .9s var(--out) calc(var(--n) * 85ms) backwards; }
+@keyframes rise { from { opacity: 0; translate: 0 46px; } }
+.js .pf.on .pf-photo { animation: pull 1.15s var(--out) calc(var(--n) * 85ms + .12s) backwards; } @keyframes pull { from { transform: translateY(52%) rotate(2.5deg); } }
+.js .pf.on .pf-front { animation: flap 1.25s var(--out) calc(var(--n) * 85ms + .08s) backwards; } @keyframes flap { from { transform: rotateX(-58deg); } }
+.js .ways-in > li.on { animation-name: deal; } @keyframes deal { from { opacity: 0; translate: 0 150px; rotate: 5deg; } } .js .ways-in > li.on:nth-child(even) { animation-name: deal-r; } @keyframes deal-r { from { opacity: 0; translate: 0 150px; rotate: -5deg; } }
+.js .crew-one.on { animation-name: join-l; animation-duration: 1.1s; } @keyframes join-l { from { opacity: 0; translate: -12% 0; } } .js .crew-one.on + .crew-one.on { animation-name: join-r; } @keyframes join-r { from { opacity: 0; translate: 12% 0; } }
+.letter figure { border-radius: var(--r); } .js .paper.on { animation-name: join-r; animation-duration: 1.1s; }
+.js .path > li.on { animation: pop .75s var(--out) calc(var(--n) * 190ms) backwards; transform-origin: 0 50%; } @keyframes pop { from { opacity: 0; scale: .62; } }
+.js .sleeve.on .sleeve-disc { animation: slide-out 1.2s var(--out) calc(var(--n) * 85ms + .2s) backwards; } @keyframes slide-out { from { transform: translateX(-46%) rotate(-220deg); } }
+.js .clip-list > li.on { animation-name: from-left; } @keyframes from-left { from { opacity: 0; translate: -70px 0; } }
+
+/* Circles made of dots */
+.orbs.is-dots { position: relative; isolation: isolate; } .orb-dots { position: absolute; inset: 0; z-index: -1; pointer-events: none; } .orb-dots canvas { position: absolute; max-width: none; } .is-dots .orb b { transition: scale .6s var(--out); } .is-dots .orb.open b { scale: .93; }
+
+/* Things to pick up */
+.sleeve-disc { rotate: var(--spin, 0deg); }
+@media (hover: hover) and (pointer: fine) {
+  .shelf-row { cursor: grab; } .shelf-row.held { cursor: grabbing; scroll-snap-type: none; user-select: none; -webkit-user-select: none; } .shelf-row.held a { pointer-events: none; }
+  .is-balls .balls li { cursor: grab; } .is-balls .balls.held, .is-balls .balls.held li { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+  .js .snap { cursor: grab; } .snap.held, .snap.held a { cursor: grabbing; } .snap.held a { transform: rotate(0) scale(1.05); box-shadow: 0 44px 80px rgb(10 17 24 / .5); } .snap img { -webkit-user-drag: none; }
+  /* depth: the picture slides a little behind its frame */
+  :is(figure[data-tone], .post-cover, .sleeve-cover, .snap-ph, .duo) > img { transition: translate .6s var(--out), scale .9s var(--out), filter .6s; }
+  :is(figure[data-tone], .post-cover, .sleeve-cover, .snap-ph, .duo):hover > img { translate: calc(var(--mx, 0) * -26px) calc(var(--my, 0) * -26px); scale: 1.09; }
+  .post a:hover img, .bento a:hover img, .who-card:hover .duo img { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) { :is(figure[data-tone], .post-cover, .sleeve-cover, .snap-ph, .duo):hover > img { translate: none; scale: none; } }
