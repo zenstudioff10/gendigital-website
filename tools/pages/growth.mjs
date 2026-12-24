@@ -7,7 +7,7 @@ const branch = (b, i) => `<section class="branch${i % 2 ? ' flip' : ''}" id="${b
 <p class="led"><span>Led by</span> ${b.team.filter(t => /President/.test(t[1])).map(t => `<strong>${esc(t[0])}</strong>, ${t[1]}`).join(' and ')}</p>
 <p class="btns"><a class="link" href="team.html#branches">See the whole team ${icon('arrow-right')}</a><a class="link" href="${site.social[b.name]}" target="_blank" rel="noopener">Instagram ${icon('arrow-up-right')}</a></p></div></div></section>`;
 export default () => page({
-  file: 'growth.html', active: 'growth.html', scripts: ['map-dots', 'pages'], image: 'assets/img/photos/cover-national-webinar-2026.webp',
+  file: 'growth.html', active: 'growth.html', scripts: ['map-dots', 'pages'],
   title: 'Growth | GenDigital Academy', desc: 'GenDigital Academy has branches in Jakarta, Bandung and Yogyakarta. See what each branch does and who leads it.',
   body: `
 <section class="top grow-top" data-light="0.9,-0.3,0.02,1,1"><div class="wrap"><h1 data-tone-text>One idea, three <em>cities</em></h1><p class="lead">In February 2025 we opened branches in Bandung and Yogyakarta. Together with Jakarta they taught ${site.year.total} new learners in ${site.year.sessions} sessions that year.</p>${rings()}</div></section>

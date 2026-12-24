@@ -35,7 +35,7 @@ export default () => page({
  <div class="wrap who-text"><h2 data-tone-text>Who are <em>we?</em></h2>
  <p class="lead" data-words>GenDigital Academy is a group of students who care about digital literacy. We give children who grow up without technology a chance to discover it, and to use it safely.</p></div>
  <div class="wrap who-stage"><div class="film" id="film"><video muted loop playsinline preload="none" poster="assets/video/classroom-poster.webp" aria-label="A mentor teaching children in one of our classes"><source src="assets/video/classroom.mp4" type="video/mp4"></video><button type="button" class="round film-btn" aria-label="Pause the video">${icon('pause', 'pa')}${icon('play', 'pl')}</button></div>
- <div class="vm"><article class="note" data-rise="0"><h3>Vision</h3><p>Propelling Indonesia's youth into the digital age.</p></article><article class="note" data-rise="2"><h3>Mission</h3><p>Fostering a digitally literate society for every Indonesian citizen in 2030.</p></article></div></div>
+ <div class="vm"><article class="note folder" data-rise="0"><h3>${tab('Vision')}</h3><p class="frost">Propelling Indonesia's youth into the digital age.</p></article><article class="note folder" data-rise="2"><h3>${tab('Mission')}</h3><p class="frost">Fostering a digitally literate society for every Indonesian citizen in 2030.</p></article></div></div>
 </section>
 
 <section class="done" data-light="0.8,-0.35,-0.3,0.8">

@@ -8,7 +8,7 @@ export default () => {
   if (sides.length % 2) sides.push('<div class="pg"></div>');
   const leaves = []; for (let i = 0; i < sides.length; i += 2) leaves.push(`<li class="leaf"><div class="side front">${sides[i]}</div><div class="side rear">${sides[i + 1]}</div></li>`);
   page({
-    file: 'fundraising.html', active: 'work.html', scripts: ['pages'], title: 'Fundraising | GenDigital Academy', desc: 'The events that raise funds for our projects, collected in one notebook.', image: 'assets/img/photos/typing-test.webp',
+    file: 'fundraising.html', active: 'work.html', scripts: ['pages'], title: 'Fundraising | GenDigital Academy', desc: 'The events that raise funds for our projects, collected in one notebook.',
     body: `
 <section class="top fund" data-light="0.72,-0.4,-0.3,0.8"><div class="wrap"><h1 data-tone-text>How we pay for <em>it</em></h1><p class="lead">Everything we raise goes into our future projects.</p></div>
 <div class="book-stage"><ol class="book" tabindex="0" aria-label="Fundraising notebook. Use the arrow keys to turn the pages.">${leaves.join('')}</ol><div class="book-ui"><button class="round" type="button" data-flip="-1" aria-label="Previous page">${icon('arrow-left')}</button><button class="round" type="button" data-flip="1" aria-label="Next page">${icon('arrow-right')}</button></div></div></section>`

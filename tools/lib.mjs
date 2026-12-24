@@ -28,7 +28,7 @@ const NAV = [['Home', 'index.html'], ['Our Work', 'work.html', [...SECTIONS.map(
 // The 2025 learners per branch as circles. The areas are true to the numbers.
 export const rings = () => { const y = site.year, max = Math.max(...y.branches.map(b => b[1])); return `<ul class="orbs">${y.branches.map(([n, v], i) => `<li class="orb o${i}" style="--d:${Math.sqrt(v / max).toFixed(3)}" data-rise="${i * 2}"><b>${v}</b><span>${n}</span></li>`).join('')}</ul>`; };
 
-export function page({ file, title, desc, active, light = '', scripts = [], body, base = '', cls = '', image = 'assets/img/photos/laptop-yellow.webp', head = '' }) {
+export function page({ file, title, desc, active, light = '', scripts = [], body, base = '', cls = '', head = '' }) {
   const on = h => (h === active ? ' aria-current="page"' : '');
   const links = NAV.map(([t, h, sub]) => sub
     ? `<li class="nav-drop"><a href="${base}${h}"${on(h)}>${t}</a><button type="button" aria-expanded="false" aria-label="More in ${t}">${icon('caret-down')}</button><ul class="glass">${sub.map(([a, b]) => `<li><a href="${base}${b}">${a}</a></li>`).join('')}</ul></li>`
@@ -42,7 +42,7 @@ export function page({ file, title, desc, active, light = '', scripts = [], body
 <meta name="description" content="${esc(desc)}">
 <meta name="theme-color" content="#101922">
 <link rel="canonical" href="${site.url}/${file === 'index.html' ? '' : file}">
-<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:image" content="${site.url}/${image}">
+<meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:type" content="website"><meta property="og:site_name" content="GenDigital Academy"><meta property="og:url" content="${site.url}/${file === 'index.html' ? '' : file}"><meta property="og:image" content="${site.url}/assets/img/share.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Raised to raise, taught to teach, changed to change. GenDigital Academy.">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="${base}assets/img/favicon.png" type="image/png">
 <link rel="preload" href="${base}assets/fonts/inter-tight-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>

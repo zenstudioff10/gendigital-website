@@ -47,6 +47,8 @@ Edit the files in `data/`, then run this once. It needs Node.js on your computer
 | `data/team.json` | team members. Portraits are in `assets/img/team` |
 | `data/team-light.json` | small brightness and colour correction per portrait. A new portrait without a line here is shown as it is |
 
+**Link previews.** WhatsApp, LinkedIn and email show `assets/img/share.jpg`. Its address starts with `url` in `data/site.json`. When the site moves to its own domain, change `url` there and run `node tools/build.mjs`.
+
 Page text and layout are in `tools/pages/`. The HTML files are generated, so changes made directly in them are lost at the next build. Styles are in `assets/css/site.css`.
 
 ## Projects without a photo
