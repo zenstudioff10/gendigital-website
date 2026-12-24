@@ -1,0 +1,192 @@
+{
+ "url": "https://www.gendigital.org",
+ "email": "gendigital.academy@gmail.com",
+ "instagram": "https://www.instagram.com/gendigital.academy/",
+ "youtube": "https://www.youtube.com/channel/UCyV_4BVnfFVGvsptAQPwxJg",
+ "linkedin": "https://www.linkedin.com/company/gendigitallearners/about/",
+ "numbers": {
+  "learners": 8300,
+  "collaborations": 50,
+  "locations": 200
+ },
+ "timeline": [
+  {
+   "when": "November 2018",
+   "year": 2018,
+   "where": "West Jakarta",
+   "lon": 106.75,
+   "lat": -6.17,
+   "title": "Fifteen kids, borrowed tablets",
+   "text": "On a hot Saturday morning, Isaac and his friends lent their own tablets to fifteen children and taught them the basics of programming.",
+   "photo": "first-tablets"
+  },
+  {
+   "when": "17 August 2022",
+   "year": 2022,
+   "where": "208 cities",
+   "lon": 117.5,
+   "lat": -2.6,
+   "wide": true,
+   "title": "4,000 children, one class",
+   "text": "With Indomobil Finance we teach 208 cities at the same time and set a national MURI record.",
+   "photo": "imfi"
+  },
+  {
+   "when": "2022",
+   "year": 2022,
+   "where": "East Nusa Tenggara",
+   "lon": 123.6,
+   "lat": -10.17,
+   "title": "Further east",
+   "text": "With Wahana Visi Indonesia we reach more than 120 students in East Nusa Tenggara, and 120 more in West Kalimantan.",
+   "photo": "ntt"
+  },
+  {
+   "when": "September 2023",
+   "year": 2023,
+   "where": "Phnom Penh, Cambodia",
+   "lon": 104.92,
+   "lat": 11.56,
+   "title": "Across the border",
+   "text": "After the ASEAN Youth Summit we take our lessons to Cambodia, with 40 mentors and 250 students.",
+   "photo": "asean"
+  },
+  {
+   "when": "February 2025",
+   "year": 2025,
+   "where": "Bandung",
+   "lon": 107.61,
+   "lat": -6.91,
+   "title": "A branch in Bandung",
+   "text": "Our first branch outside Jakarta. It taught 230 students before the year was over.",
+   "photo": "cover-bandung-orphanages-2026"
+  },
+  {
+   "when": "February 2025",
+   "year": 2025,
+   "where": "Yogyakarta",
+   "lon": 110.37,
+   "lat": -7.8,
+   "title": "And one in Yogyakarta",
+   "text": "Announced on the same day, with its own team, partners and classes. 124 students in its first year.",
+   "photo": "cover-yogyakarta"
+  },
+  {
+   "when": "2 May 2026",
+   "year": 2026,
+   "where": "5+ islands",
+   "lon": 117.5,
+   "lat": -2.6,
+   "wide": true,
+   "title": "Our first national webinar",
+   "text": "Run by the two new branches together, with more than 290 registrants from over 150 institutions.",
+   "photo": "cover-national-webinar-2026"
+  }
+ ],
+ "press": [
+  {
+   "outlet": "The Jakarta Post",
+   "year": 2019,
+   "title": "Coding learning movement reaches children in Jatinegara low-cost apartments",
+   "url": "https://www.thejakartapost.com/news/2019/08/26/coding-learning-movement-reaches-children-in-jatinegara-low-cost-apartments.html"
+  },
+  {
+   "outlet": "Bisnis Indonesia",
+   "year": 2022,
+   "title": "Dorong Generasi Siap Digital, Indomobil Finance (IMFI) Cetak Rekor MURI",
+   "url": "https://finansial.bisnis.com/read/20220829/89/1572056/dorong-generasi-siap-digital-indomobil-finance-imfi-cetak-rekor-muri"
+  },
+  {
+   "outlet": "Fortune Indonesia",
+   "year": 2023,
+   "title": "ASEAN Youth-Led Collaboration Initiative Diluncurkan pada KTT ASEAN",
+   "url": "https://www.fortuneidn.com/news/felicia/asean-youth-led-collaboration-initiative-diluncurkan-pada-ktt-asean"
+  }
+ ],
+ "partners": [
+  {
+   "name": "KPMG",
+   "logo": "kpmg",
+   "size": 1.2
+  },
+  {
+   "name": "Sido Muncul",
+   "logo": "sidomuncul",
+   "size": 1.15
+  },
+  {
+   "name": "Tokopedia Academy",
+   "logo": "tokopedia-academy",
+   "size": 1
+  },
+  {
+   "name": "Wahana Visi Indonesia",
+   "logo": "wahana-visi",
+   "size": 1.1
+  },
+  {
+   "name": "Indomobil Finance",
+   "logo": "imfi",
+   "size": 1
+  },
+  {
+   "name": "Yayasan Rumah Faye",
+   "logo": "rumah-faye",
+   "size": 0.95
+  },
+  {
+   "name": "Off The Tables",
+   "logo": "off-the-tables",
+   "size": 0.85
+  },
+  {
+   "name": "Tinlit",
+   "logo": "tinlit",
+   "size": 0.72
+  },
+  {
+   "name": "Street Smart Society",
+   "logo": "street-smart-society",
+   "size": 0.88
+  },
+  {
+   "name": "SIMA",
+   "logo": "sima",
+   "size": 0.9
+  },
+  {
+   "name": "Anak Edukasih",
+   "logo": "anak-edukasih",
+   "size": 0.95
+  },
+  {
+   "name": "ElevAIte Indonesia",
+   "logo": "elevaite",
+   "size": 1.05
+  }
+ ],
+ "social": {
+  "Jakarta": "https://www.instagram.com/gendigital.academy/",
+  "Bandung": "https://www.instagram.com/gendigital.bandung/",
+  "Yogyakarta": "https://www.instagram.com/gendigital.yogyakarta/"
+ },
+ "year": {
+  "year": 2025,
+  "total": 953,
+  "sessions": 46,
+  "branches": [
+   [
+    "Jakarta",
+    599
+   ],
+   [
+    "Bandung",
+    230
+   ],
+   [
+    "Yogyakarta",
+    124
+   ]
+  ]
+ }
+}

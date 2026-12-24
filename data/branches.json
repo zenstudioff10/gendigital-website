@@ -1,0 +1,71 @@
+[
+ {
+  "name": "Bandung",
+  "lon": 107.61,
+  "lat": -6.91,
+  "since": "February 2025",
+  "students": 230,
+  "intro": "The Bandung branch teaches in orphanages and school clubs in West Java.",
+  "work": [
+   "A weekend of AI classes for Panti Kuncup Harapan and Panti Al-Amin",
+   "Internet ethics with the children of the Mizan Amanah orphanage in Gedebage",
+   "AI and the Internet of Things for the IT Club of SMK 1 Garut"
+  ],
+  "teamLabel": "First-year team",
+  "team": [
+   [
+    "Nathania Daniswara",
+    "President"
+   ],
+   [
+    "Nathaniel Jonathan",
+    "Vice President"
+   ],
+   [
+    "Peter Wongsoredjo",
+    "Head of Curriculum"
+   ],
+   [
+    "Nadya Revalina",
+    "Head of Growth & Development"
+   ],
+   [
+    "Davina Felisiana",
+    "Head of Social Media"
+   ]
+  ]
+ },
+ {
+  "name": "Yogyakarta",
+  "lon": 110.37,
+  "lat": -7.8,
+  "since": "February 2025",
+  "students": 124,
+  "intro": "The Yogyakarta branch works with foundations, boarding schools and university groups.",
+  "work": [
+   "Digital awareness and wellbeing at Rumah Yatim Monjali, with IASS LC UGM",
+   "Four sessions on internet safety at Pondok Khodijah",
+   "AI, chatbots and social media with Yayasan Literasi Desa Tumbuh",
+   "Digital safety for Jogjakarta Montessori Secondary School"
+  ],
+  "teamLabel": "2026 team",
+  "team": [
+   [
+    "Polar Osaka",
+    "President"
+   ],
+   [
+    "Alia Hafida R.",
+    "Head of Curriculum"
+   ],
+   [
+    "Eva Nur Safitri",
+    "Head of Growth & Development"
+   ],
+   [
+    "Charolin Louisa A.",
+    "Head of Social Media"
+   ]
+  ]
+ }
+]

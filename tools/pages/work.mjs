@@ -1,0 +1,14 @@
+import { page, site, projects, photo, icon, tab, esc, num, btn, SECTIONS } from '../lib.mjs';
+const N = site.numbers;
+export const card = p => `<li class="pf" data-section="${p.section}" data-slug="${p.slug}"><a href="#${p.slug}"><span class="pf-back">${tab}</span><span class="pf-photo${p.cover ? ' is-cover' : ''}">${photo(p.photo, '', { sizes: '(max-width:760px) 80vw, 34vw' })}</span><span class="pf-front"><span class="pf-meta">${esc(p.date)}</span><strong>${esc(p.title)}</strong><span>${p.partner === p.title ? esc(p.place || p.mode) : esc(p.partner)}</span></span></a></li>`;
+export const sheet = p => `<dialog class="case" id="${p.slug}" aria-labelledby="t-${p.slug}"><div class="case-in"><button class="round" type="button" data-close aria-label="Close">${icon('x')}</button><figure>${photo(p.photo, p.cover ? '' : `${p.title}, ${p.partner}`, { sizes: '(max-width:760px) 100vw, 56vw' })}</figure><div class="case-text"><p class="case-meta"><span>${icon('calendar-blank')}${esc(p.date)}</span>${p.place ? `<span>${icon('map-pin')}${esc(p.place)}</span>` : ''}<span>${icon('users-three')}${esc(p.partner)}</span></p><h2 id="t-${p.slug}">${esc(p.title)}</h2>${p.body.map(b => `<p>${esc(b)}</p>`).join('')}<ul class="facts">${p.facts.map(f => `<li>${esc(f)}</li>`).join('')}</ul></div></div></dialog>`;
+export default () => page({
+  file: 'work.html', active: 'work.html', scripts: ['pages'],
+  title: 'Our work | GenDigital Academy', desc: 'Partnerships with ASEAN, Tokopedia Academy, Indomobil Finance, UMN and KPMG, and classes for underprivileged communities across Indonesia.', image: 'assets/img/photos/roadshow-24.webp',
+  body: `
+<section class="top say" data-light="0.8,-0.4,-0.1,0.7"><div class="wrap"><h1 class="say-line"><b data-live="learners">${num(N.learners)}+</b> learners in <b data-live="locations">${N.locations}+</b> locations, with <b data-live="collaborations">${N.collaborations}+</b> <em>collaborations</em></h1><p class="live-inline" data-live-status hidden>Live from our records</p>
+<div class="chips" role="group" aria-label="Filter projects"><button type="button" class="chip" data-section="all" aria-pressed="true">Everything</button>${SECTIONS.map(s => `<button type="button" class="chip" data-section="${s[0]}" aria-pressed="false">${s[1]}</button>`).join('')}</div><p class="sr" aria-live="polite" id="count"></p></div></section>
+<div class="wrap years-list" data-light="0.7,0.5,-0.4,0.75">${SECTIONS.map(([k, , h, d]) => `<section class="yr yr-${k}" id="${k}" data-section="${k}"><div class="yr-n"><h2 data-tone-text>${h}</h2><p>${d}</p></div><ul class="yr-grid">${projects.filter(p => p.section === k).map(card).join('')}</ul></section>`).join('')}</div>
+<section class="wrap fund-link" data-light="0.8,-0.5,-0.4,0.9"><p class="lead">Fundraisers and partners keep these classes going.</p>${btn('fundraising.html', 'See our fundraisers', { ghost: 1 })}</section>
+<div id="cases">${projects.map(sheet).join('')}</div>`
+});

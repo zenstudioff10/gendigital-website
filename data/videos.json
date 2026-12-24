@@ -1,0 +1,177 @@
+[
+ {
+  "shelf": "Introduction to Python",
+  "videos": [
+   {
+    "id": "2Pr4fHHd2cU",
+    "title": "Introduction to Python",
+    "length": "21:26"
+   },
+   {
+    "id": "sCRg0-bhYH4",
+    "title": "Introduction to Python: Variable and Input",
+    "length": "16:37"
+   },
+   {
+    "id": "yBEYu--7Dsc",
+    "title": "Python: If Else",
+    "length": "7:21"
+   },
+   {
+    "id": "wHpwl8r-NTE",
+    "title": "Python: Comment",
+    "length": "4:25"
+   }
+  ]
+ },
+ {
+  "shelf": "General Knowledge",
+  "videos": [
+   {
+    "id": "OTAtx7AerLg",
+    "title": "Aplikasi Belajar di Rumah",
+    "length": "5:03"
+   },
+   {
+    "id": "w7Z2BEGI2fQ",
+    "title": "Praktik Browsing di Internet Yang Aman dan Baik",
+    "length": "5:21"
+   },
+   {
+    "id": "Szji8xjdzuY",
+    "title": "Sejarah Hardware Komputer",
+    "length": "5:28"
+   },
+   {
+    "id": "YGdsOTLrXNU",
+    "title": "Hak Milik Intelektual, Hak Cipta, dan Pembajakan",
+    "length": "4:30"
+   },
+   {
+    "id": "TtMQCKAVOKg",
+    "title": "AR dan VR",
+    "length": "5:07"
+   },
+   {
+    "id": "BuXKl85Hd6A",
+    "title": "Introduction to Coding",
+    "length": "2:43"
+   },
+   {
+    "id": "g4LDc1b3rU0",
+    "title": "Kode Biner",
+    "length": "2:57"
+   },
+   {
+    "id": "kOpg2zvqceQ",
+    "title": "Kode Perintah IF dan Else",
+    "length": "3:40"
+   }
+  ]
+ },
+ {
+  "shelf": "Guide to Google Suite",
+  "videos": [
+   {
+    "id": "JvsIoptm09Y",
+    "title": "Google Drive",
+    "length": "8:53"
+   },
+   {
+    "id": "VEJ4QEGtTVI",
+    "title": "Google Docs",
+    "length": "13:49"
+   },
+   {
+    "id": "J-1UGG996ps",
+    "title": "Google Slides",
+    "length": "11:20"
+   },
+   {
+    "id": "f3RM8F90GKQ",
+    "title": "Google Sheets",
+    "length": "10:49"
+   },
+   {
+    "id": "gjLOe0_fptE",
+    "title": "Cara Mengupload dan Mengirim Foto/Video di Google Drive",
+    "length": "2:47"
+   },
+   {
+    "id": "ghcI8lUt664",
+    "title": "Membalas dan Memforward E-mail",
+    "length": "6:03"
+   },
+   {
+    "id": "hhpzKAk0WhQ",
+    "title": "Cara Melampirkan Gambar, Carbon Copy, dan Scheduled Email",
+    "length": "11:37"
+   },
+   {
+    "id": "wHLqm5aRw-I",
+    "title": "Membuat Akun Gmail dan Mengirim Email",
+    "length": "14:51"
+   }
+  ]
+ },
+ {
+  "shelf": "Data Types and Structures",
+  "videos": [
+   {
+    "id": "EBnFHgebPpI",
+    "title": "Tipe Data (Data Types)",
+    "length": "8:22"
+   },
+   {
+    "id": "bO1cXnsRELM",
+    "title": "Tipe Data (Data Types) Bagian 2",
+    "length": "10:05"
+   },
+   {
+    "id": "AGFFIV1oz3o",
+    "title": "Data Types: Array (Tipe Data)",
+    "length": "8:47"
+   },
+   {
+    "id": "SHPJAMbliWg",
+    "title": "Modulus dan Dictionary",
+    "length": "7:50"
+   }
+  ]
+ },
+ {
+  "shelf": "Control Structures",
+  "videos": [
+   {
+    "id": "kOpg2zvqceQ",
+    "title": "Kode Perintah IF dan Else",
+    "length": "3:40"
+   },
+   {
+    "id": "aeZeoi7_zjA",
+    "title": "Part 2 Kode Perintah : WHILE...ENDWHILE dan REPEAT...UNTIL",
+    "length": "5:43"
+   },
+   {
+    "id": "W5_FqI_hUZA",
+    "title": "Counted Loop",
+    "length": "7:37"
+   },
+   {
+    "id": "MftcSOsajCI",
+    "title": "Revisi Struktur Kontrol",
+    "length": "19:27"
+   },
+   {
+    "id": "aixJN6A4DKE",
+    "title": "Struktur Kontrol (WHILE....ENDWHILE)",
+    "length": "12:54"
+   },
+   {
+    "id": "FK4-RQY4STw",
+    "title": "Review Struktur Kontrol (Repeat...Until)",
+    "length": "8:36"
+   }
+  ]
+ }
+]

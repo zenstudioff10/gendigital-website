@@ -1,0 +1,332 @@
+[
+ {
+  "name": "Isaac Winoto",
+  "role": "Founder",
+  "group": "lead",
+  "photo": "isaac-winoto"
+ },
+ {
+  "name": "Puti Hezarfena Chandra",
+  "role": "President",
+  "group": "lead",
+  "photo": "puti-hezarfena-chandra"
+ },
+ {
+  "name": "Laurentia Fay Wongsugoro",
+  "role": "Vice President",
+  "group": "lead",
+  "photo": "laurentia-fay-wongsugoro"
+ },
+ {
+  "name": "Danzel Adyson",
+  "role": "Head of Curriculum",
+  "group": "lead",
+  "photo": "danzel-adyson"
+ },
+ {
+  "name": "Gisella Adelyn Harris",
+  "role": "Co-Head of Curriculum",
+  "group": "lead",
+  "photo": "gisella-adelyn-harris"
+ },
+ {
+  "name": "Heidi Ellin Susilo",
+  "role": "Head of Growth & Development",
+  "group": "lead",
+  "photo": "heidi-ellin-susilo"
+ },
+ {
+  "name": "Venusza Eugene Neha Suresh",
+  "role": "Co-Head of Growth & Development",
+  "group": "lead",
+  "photo": "venusza-eugene-neha-suresh"
+ },
+ {
+  "name": "Adrianna Isanto",
+  "role": "Head of Social Media",
+  "group": "lead",
+  "photo": "adrianna-isanto"
+ },
+ {
+  "name": "Evangelia Karisa",
+  "role": "Co-Head of Social Media",
+  "group": "lead",
+  "photo": "evangelia-karisa"
+ },
+ {
+  "name": "Velica Natania",
+  "role": "Curriculum Developer",
+  "group": "curriculum",
+  "photo": "velica-natania"
+ },
+ {
+  "name": "Kayleen Renee Soetirto",
+  "role": "Curriculum Developer",
+  "group": "curriculum",
+  "photo": "kayleen-renee-soetirto"
+ },
+ {
+  "name": "Cherish Valerie Lau",
+  "role": "Curriculum Mentor",
+  "group": "curriculum",
+  "photo": "cherish-valerie-lau"
+ },
+ {
+  "name": "Afiyah Khanza Kamila",
+  "role": "Curriculum Mentor",
+  "group": "curriculum",
+  "photo": "afiyah-khanza-kamila"
+ },
+ {
+  "name": "Bianca Hendrata",
+  "role": "Curriculum Mentor",
+  "group": "curriculum",
+  "photo": "bianca-hendrata"
+ },
+ {
+  "name": "Dave Smith Pendapotan",
+  "role": "Curriculum Developer",
+  "group": "curriculum",
+  "photo": "dave-smith-pendapotan"
+ },
+ {
+  "name": "Rafaela Miracle Jade",
+  "role": "Curriculum Mentor",
+  "group": "curriculum",
+  "photo": "rafaela-miracle-jade"
+ },
+ {
+  "name": "Chloe Arleanna Theopan",
+  "role": "Curriculum Mentor",
+  "group": "curriculum",
+  "photo": "chloe-arleanna-theopan"
+ },
+ {
+  "name": "Mazaya Shazia Fajar",
+  "role": "Curriculum Mentor",
+  "group": "curriculum",
+  "photo": "mazaya-shazia-fajar"
+ },
+ {
+  "name": "Stevanny Finanda Kirani",
+  "role": "Curriculum Developer",
+  "group": "curriculum",
+  "photo": "stevanny-finanda-kirani"
+ },
+ {
+  "name": "Derwin Aubade",
+  "role": "Curriculum Developer",
+  "group": "curriculum",
+  "photo": "derwin-aubade"
+ },
+ {
+  "name": "Dave Alexander Jayadi",
+  "role": "Curriculum Mentor",
+  "group": "curriculum",
+  "photo": "dave-alexander-jayadi"
+ },
+ {
+  "name": "Rissa Nadia Adyvka",
+  "role": "Curriculum Mentor",
+  "group": "curriculum",
+  "photo": "rissa-nadia-adyvka"
+ },
+ {
+  "name": "Fathaya Agisna Saputri",
+  "role": "Curriculum Mentor",
+  "group": "curriculum",
+  "photo": "fathaya-agisna-saputri"
+ },
+ {
+  "name": "Airin Azaria Helma Putri",
+  "role": "Graphic Designer",
+  "group": "social",
+  "photo": "airin-azaria-helma-putri"
+ },
+ {
+  "name": "Renata Aurelia Natalis",
+  "role": "Graphic Designer",
+  "group": "social",
+  "photo": "renata-aurelia-natalis"
+ },
+ {
+  "name": "Lidzie Aulia Asranti",
+  "role": "PR Officer",
+  "group": "social",
+  "photo": "lidzie-aulia-asranti"
+ },
+ {
+  "name": "Edeline Salim",
+  "role": "Content Writer",
+  "group": "social",
+  "photo": "edeline-salim"
+ },
+ {
+  "name": "Cheng Yat Chun Douglas",
+  "role": "Video Editor",
+  "group": "social",
+  "photo": "cheng-yat-chun-douglas"
+ },
+ {
+  "name": "Isabelle Chairunnisa Alinandita",
+  "role": "Graphic Designer",
+  "group": "social",
+  "photo": "isabelle-chairunnisa-alinandita"
+ },
+ {
+  "name": "Savanna Wicaksono",
+  "role": "Website Developer",
+  "group": "social",
+  "photo": "savanna-wicaksono"
+ },
+ {
+  "name": "Eureka Faradilla Calmeria",
+  "role": "Content Writer",
+  "group": "social",
+  "photo": "eureka-faradilla-calmeria"
+ },
+ {
+  "name": "Serafina Aleyza Naiara",
+  "role": "Content Writer",
+  "group": "social",
+  "photo": "serafina-aleyza-naiara"
+ },
+ {
+  "name": "Eugenia Joanna Alexandria",
+  "role": "Video Editor",
+  "group": "social",
+  "photo": "eugenia-joanna-alexandria"
+ },
+ {
+  "name": "Laetizia Kayla Ngadio",
+  "role": "Social Media Manager",
+  "group": "social",
+  "photo": "laetizia-kayla-ngadio"
+ },
+ {
+  "name": "Hazel Mischa Pangestu",
+  "role": "Graphic Designer",
+  "group": "social",
+  "photo": "hazel-mischa-pangestu"
+ },
+ {
+  "name": "Arianna Abigail Yapranadi",
+  "role": "PR Officer",
+  "group": "social",
+  "photo": "arianna-abigail-yapranadi"
+ },
+ {
+  "name": "Alisha Evelyn Yohana Putri Ginting",
+  "role": "Content Writer",
+  "group": "social",
+  "photo": "alisha-evelyn-yohana-putri-ginting"
+ },
+ {
+  "name": "Jansen Thoe",
+  "role": "Video Editor",
+  "group": "social",
+  "photo": "jansen-thoe"
+ },
+ {
+  "name": "Kazvin Rauly Azka Tjakradinata",
+  "role": "Development Officer",
+  "group": "growth",
+  "photo": "kazvin-rauly-azka-tjakradinata"
+ },
+ {
+  "name": "Ervina Aulia Situmorang",
+  "role": "Development Officer",
+  "group": "growth",
+  "photo": "ervina-aulia-situmorang"
+ },
+ {
+  "name": "Samantha Grace Tan",
+  "role": "Finance",
+  "group": "growth",
+  "photo": "samantha-grace-tan"
+ },
+ {
+  "name": "Madelaine Claire Soesanto",
+  "role": "Development Officer",
+  "group": "growth",
+  "photo": "madelaine-claire-soesanto"
+ },
+ {
+  "name": "Aurelia Nathanaya Budianto",
+  "role": "Finance",
+  "group": "growth",
+  "photo": "aurelia-nathanaya-budianto"
+ },
+ {
+  "name": "Ni Made Ayu Kinarya Larassati",
+  "role": "Finance",
+  "group": "growth",
+  "photo": "ni-made-ayu-kinarya-larassati"
+ },
+ {
+  "name": "Hana Gracia",
+  "role": "Development Officer",
+  "group": "growth",
+  "photo": "hana-gracia"
+ },
+ {
+  "name": "Angelina Raelynn Tahir",
+  "role": "Development Officer",
+  "group": "growth",
+  "photo": "angelina-raelynn-tahir"
+ },
+ {
+  "name": "Audrey Lefline Enge",
+  "role": "Finance",
+  "group": "growth",
+  "photo": "audrey-lefline-enge"
+ },
+ {
+  "name": "Mischa Alexandra Salim",
+  "role": "Student Advisor",
+  "group": "advisor",
+  "photo": "mischa-alexandra-salim"
+ },
+ {
+  "name": "Carl Djapardi",
+  "role": "Student Advisor",
+  "group": "advisor",
+  "photo": "carl-djapardi"
+ },
+ {
+  "name": "Jove Winston",
+  "role": "Student Advisor",
+  "group": "advisor",
+  "photo": "jove-winston"
+ },
+ {
+  "name": "Flavia Gabriella",
+  "role": "Student Advisor",
+  "group": "advisor",
+  "photo": "flavia-gabriella"
+ },
+ {
+  "name": "Keshia Gunawan",
+  "role": "Student Advisor",
+  "group": "advisor",
+  "photo": "keshia-gunawan"
+ },
+ {
+  "name": "Varick Janiro Hasim",
+  "role": "Student Advisor",
+  "group": "advisor",
+  "photo": "varick-janiro-hasim"
+ },
+ {
+  "name": "Natally Agnesia",
+  "role": "Student Advisor",
+  "group": "advisor",
+  "photo": "natally-agnesia"
+ },
+ {
+  "name": "Lauren Lasmana",
+  "role": "Student Advisor",
+  "group": "advisor",
+  "photo": "lauren-lasmana"
+ }
+]
