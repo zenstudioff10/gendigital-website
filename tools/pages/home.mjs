@@ -1,15 +1,15 @@
-import { page, site, projects, photo, img, icon, tab, btn, esc, num, rings, size } from '../lib.mjs';
+import { page, site, projects, photo, img, icon, tab, btn, esc, num, size } from '../lib.mjs';
 const N = site.numbers;
 const stat = (k, label, ph, alt, i) => `<li class="folder stat" data-stat="${i}">${tab()}<div class="folder-in"><div class="stat-photo">${img(`assets/img/photos/${ph}.webp`, alt, { sizes: '(max-width:760px) 60vw, 24vw' })}</div><div class="glow" aria-hidden="true">${img(`assets/img/photos/${ph}.webp`, '', { sizes: '(max-width:760px) 60vw, 24vw' })}</div><div class="frost"><p class="stat-num"><b data-live="${k}">${num(N[k])}+</b><span>${label}</span></p><div class="load" aria-hidden="true"><i></i></div></div></div></li>`;
 const by = k => projects.find(p => p.slug === k);
 const record = [['asean-youth-summit', 'ASEAN'], ['code-the-future-2026', 'Hackathon'], ['tokopedia-academy', 'Tokopedia'], ['kola80rasi-2025', 'AI classes']];
-// Five topics we taught most in 2025, each with a free lesson or article that shows the level.
+// Five topics we taught most in 2025, each with a free lesson or article that shows the level. The explanations live on What We Teach.
 const discs = [
-  ['AI, chatbots and LLMs', 'How a chatbot differs from a search engine, how to write a good prompt, and when not to trust the answer.', 'learn/don-t-trust-your-eyes-deepfakes-part-1.html', 'Read about deepfakes', 'photos/kpmg-group'],
-  ['Digital literacy', 'What a computer is made of, how to browse safely and how to check whether something is true.', 'learn.html#watch', 'Watch the lessons', 'photos/laptop-yellow'],
-  ['Content creation', 'Telling a story with pictures, sound and CapCut, then publishing it responsibly.', 'learn/digital-creativity-remix-culture.html', 'Read about remix culture', 'photos/story-circle'],
-  ['Google Workspace', 'Docs, Sheets, Slides, Drive and email. The tools a first job will ask for.', 'learn.html#watch', 'Watch the lessons', 'photos/workshop-room'],
-  ['Digital etiquette', 'The trail you leave behind online, and how to treat the people on the other side of the screen.', 'learn/digital-footprints-1.html', 'Read about footprints', 'photos/sahabat-anak'],
+  ['AI, chatbots and LLMs', 'learn/don-t-trust-your-eyes-deepfakes-part-1.html', 'Read about deepfakes', 'photos/kpmg-group'],
+  ['Digital literacy', 'learn.html#watch', 'Watch the lessons', 'photos/laptop-yellow'],
+  ['Content creation', 'learn/digital-creativity-remix-culture.html', 'Read about remix culture', 'photos/story-circle'],
+  ['Google Workspace', 'learn.html#watch', 'Watch the lessons', 'photos/workshop-room'],
+  ['Digital etiquette', 'learn/digital-footprints-1.html', 'Read about footprints', 'photos/sahabat-anak'],
 ];
 const pile = [['isco', 'isco'], ['saab-shares-2025'], ['ysbm'], ['sahabat-anak'], ['payon-citi', 'payon-certificates'], ['genera81-digital-2026']];
 /* Partners run past in two rows. Every logo gets the same visual weight: wide ones are lower, square ones taller. */
@@ -28,6 +28,11 @@ export default () => page({
   <h1 class="slogan" data-hold><span>Raised to <em>raise,</em></span> <span>taught to <em>teach,</em></span> <span>changed to <em>change.</em></span></h1>
   <div class="hero-sub"><p>Students giving underprivileged children across Indonesia their first real look at technology.</p><div class="btns">${btn('contact.html', 'Partner with us')}${btn('work.html', 'See our work', { ghost: 1 })}</div></div>
  </div>
+</section>
+
+<section class="band" aria-label="Partners">
+ <div class="runs">${run('run-logos', 'Organisations we have worked with', site.partners.map(logo))}${run('run-names', 'More organisations we have worked with', others.map(n => `<li>${esc(n)}</li>`))}
+ <button class="round" type="button" data-run aria-label="Pause the moving partners">${icon('pause')}${icon('play')}</button></div>
 </section>
 
 <section class="bang" data-light="0.72,0.35,-0.28,1.05" aria-labelledby="bang-h"><div class="bang-pin">
@@ -63,32 +68,23 @@ export default () => page({
   <li class="c-faye"><a href="work.html#rumah-faye"><h3>Rumah Faye</h3><p>Twelve Saturdays of classes about digital footprints and staying safe on the internet.</p></a></li>
   <li class="c-wvi"><a href="work.html#wvi-ntt"><figure data-tone>${photo('ntt', 'An online class with students in East Nusa Tenggara', { sizes: '(max-width:760px) 92vw, 30vw' })}</figure><div><h3>Wahana Visi Indonesia</h3><p>More than 240 students in East Nusa Tenggara and West Kalimantan.</p></div></a></li>
  </ul></div>
- <div class="runs">${run('run-logos', 'Organisations we have worked with', site.partners.map(logo))}${run('run-names', 'More organisations we have worked with', others.map(n => `<li>${esc(n)}</li>`))}
- <button class="round" type="button" data-run aria-label="Pause the moving partners">${icon('pause')}${icon('play')}</button></div>
 </section>
 
 <section class="pile-sec" data-light="0.8,-0.7,-0.2,0.95"><div class="wrap"><h2 data-tone-text>Classes in the <em>community</em></h2></div>
  <ul class="pile wrap">${pile.map(([k, ph], i) => { const p = by(k); return `<li class="snap s${i}" data-rise="${i}"><a href="work.html#${p.slug}"><span class="snap-ph${p.cover ? ' is-cover' : ''}">${photo(ph || p.photo, '', { sizes: '(max-width:760px) 80vw, 36vw' })}</span><span class="snap-t"><strong>${esc(p.partner)}</strong><span>${esc(p.summary)}</span></span></a></li>`; }).join('')}</ul>
- <p class="wrap pile-more" data-rise="0">${btn('work.html', 'See our work')}</p>
 </section>
 
 <section class="route" data-light="0.3,0.9,-0.75,0.6" aria-labelledby="route-h"><div class="route-pin">
  <canvas class="map" role="img" aria-label="Map of South East Asia lighting up at each place we have taught"></canvas>
  <h2 id="route-h" class="wrap">From one city to <em>three</em></h2>
+ <p class="wrap route-more"><a class="link" href="growth.html">Meet the branches ${icon('arrow-right')}</a></p>
  <ol class="stops wrap">${site.timeline.map((s, i) => `<li class="stop folder" data-lon="${s.lon}" data-lat="${s.lat}"${s.wide ? ' data-wide' : ''} data-year="${s.year}">${tab()}<div class="folder-in"><div class="stop-photo${/cover/.test(s.photo) || projects.some(p => p.cover && p.photo === s.photo) ? ' is-cover' : ''}">${photo(s.photo, '', { sizes: '(max-width:760px) 40vw, 380px' })}</div><div class="frost"><p class="stop-when">${esc(s.when)}<span>${esc(s.where)}</span></p><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div></div></li>`).join('')}</ol>
  <div class="years wrap">${site.timeline.map((s, i) => `<button type="button" data-go="${i}" aria-label="${esc(s.when)}, ${esc(s.where)}"><span>${i && site.timeline[i - 1].year === s.year ? '' : s.year}</span></button>`).join('')}<i class="years-now"></i></div>
 </div></section>
 
-<section class="year" data-light="0.9,-0.2,0.03,1,1"><div class="wrap">
- <h2 data-tone-text>${site.year.total} new learners in <em>${site.year.year}</em></h2>
- ${rings()}
- <p class="lead" data-rise="1">Bandung and Yogyakarta taught more than a third of them in their first year.</p>
- <p data-rise="2">${btn('growth.html', 'Meet the branches')}</p>
-</div></section>
-
 <section class="learn" data-light="0.8,2.2,-0.1,0.72" aria-labelledby="learn-h">
  <div class="wrap learn-head"><h2 id="learn-h" data-tone-text>What we <em>teach</em></h2></div>
- <div class="ring" role="group" aria-label="Our five most taught topics">${discs.map((d, i) => `<div class="disc" data-i="${i}"><div class="disc-face">${img(`assets/img/${d[4]}${d[4].startsWith('photos/') ? '-s' : ''}.webp`, '')}</div></div>`).join('')}</div>
- <div class="wrap ring-ui"><button class="round" type="button" data-turn="-1" aria-label="Previous topic">${icon('arrow-left')}</button><div class="ring-text" aria-live="polite">${discs.map((d, i) => `<div class="ring-item${i ? '' : ' is'}"><h3>${d[0]}</h3><p>${d[1]}</p><a class="link" href="${d[2]}">${d[3]} ${icon('arrow-right')}</a></div>`).join('')}</div><button class="round" type="button" data-turn="1" aria-label="Next topic">${icon('arrow-right')}</button></div>
+ <div class="ring" role="group" aria-label="Our five most taught topics">${discs.map((d, i) => `<div class="disc" data-i="${i}"><div class="disc-face">${img(`assets/img/${d[3]}${d[3].startsWith('photos/') ? '-s' : ''}.webp`, '')}</div></div>`).join('')}</div>
+ <div class="wrap ring-ui"><button class="round" type="button" data-turn="-1" aria-label="Previous topic">${icon('arrow-left')}</button><div class="ring-text" aria-live="polite">${discs.map((d, i) => `<div class="ring-item${i ? '' : ' is'}"><h3>${d[0]}</h3><a class="link" href="${d[1]}">${d[2]} ${icon('arrow-right')}</a></div>`).join('')}</div><button class="round" type="button" data-turn="1" aria-label="Next topic">${icon('arrow-right')}</button></div>
 </section>`
 });

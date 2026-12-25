@@ -34,7 +34,7 @@
             $('.yr-grid', document.getElementById(li.dataset.section)).prepend(li);
           } else if (p.section && p.section !== li.dataset.section) { li.dataset.section = p.section; $('.yr-grid', document.getElementById(p.section)).prepend(li); }
           var set = function (el, t) { if (el && t) el.textContent = t; };
-          set($('.pf-meta', li), p.date); set($('strong', li), p.title); set($('.pf-who b', li), p.partner || (old ? '' : 'GenDigital Academy'));
+          set($('.pf-meta', li), p.date); set($('.pf-year', li), String(p.year)); set($('strong', li), p.title); set($('.pf-who b', li), p.partner || (old ? '' : 'GenDigital Academy'));
           if (p.photo) { var im = $('img', li); im.removeAttribute('srcset'); im.src = p.photo; im.alt = ''; }
         });
         filter(); refresh();
@@ -111,7 +111,6 @@
     var form = $('#form');
     if (form) {
       var about = function (v) { $$('[name=about]', form).forEach(function (r) { if (r.value === v) r.checked = true; }); }; about(q.get('about'));
-      $$('[data-about]').forEach(function (a) { a.addEventListener('click', function (e) { e.preventDefault(); about(a.dataset.about); GD.scrollTo(Math.max(0, form.getBoundingClientRect().top + scrollY - 110)); $('#first').focus({ preventScroll: true }); }); });
       var check = function (i) { var bad = !i.checkValidity(), id = i.id + '-e', m = document.getElementById(id); i.setAttribute('aria-invalid', bad); if (bad) { if (!m) { m = document.createElement('span'); m.id = id; m.className = 'err'; i.after(m); i.setAttribute('aria-describedby', id); } m.textContent = i.validity.typeMismatch ? 'This email address does not look complete.' : { first: 'Please tell us your name.', email: 'We need your email to reply.', message: 'Please write a short message.' }[i.id]; } else if (m) { m.remove(); i.removeAttribute('aria-describedby'); } return !bad; };
       $$('.field input,.field textarea', form).forEach(function (i) { i.addEventListener('blur', function () { if (i.value || i.getAttribute('aria-invalid') === 'true') check(i); }); i.addEventListener('input', function () { if (i.getAttribute('aria-invalid') === 'true') check(i); }); });
       form.addEventListener('submit', function (e) {

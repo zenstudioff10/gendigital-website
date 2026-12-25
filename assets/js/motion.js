@@ -17,7 +17,7 @@
 
     /* Groups come in the way the real thing would: folders open, cards are dealt, records slide out of sleeves. */
     function entrances() {
-      [['.pf', 2], ['.ways-in > li', 4], ['.crew-one', 2], ['.path > li', 4], ['.sleeve', 6], ['.post', 4], ['.clip-list > li', 3], ['.find-in > li', 3], ['.faq > details', 4]].forEach(function (g) {
+      [['.pf', 2], ['.crew-one', 2], ['.path > li', 4], ['.sleeve', 6], ['.post', 4], ['.clip-list > li', 3], ['.find-in > li', 3], ['.faq > details', 4]].forEach(function (g) {
         $$(g[0]).forEach(function (el) { var i = Array.prototype.indexOf.call(el.parentNode.children, el) % g[1]; el.removeAttribute('data-rise'); el.setAttribute('data-enter', ''); el.style.setProperty('--n', i); });
       });
       $$('.paper').forEach(function (d) { d.setAttribute('data-enter', ''); d.style.setProperty('--n', 2); });
@@ -26,7 +26,7 @@
     /* Big numbers count up the first time they are seen. */
     function counts() {
       var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (!e.isIntersecting) return; io.unobserve(e.target); GD.countUp(e.target, 1700); }); }, { threshold: 0.6 });
-      Promise.resolve(GD.opened).then(function () { $$('.say-line b,.c-umn b,.nat-n b').forEach(function (b) { io.observe(b); }); });
+      Promise.resolve(GD.opened).then(function () { $$('.c-umn b,.nat-n b').forEach(function (b) { io.observe(b); }); });
     }
 
     /* Record shelves: drag with the mouse, and the records turn as the shelf moves. */

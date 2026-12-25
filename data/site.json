@@ -21,34 +21,13 @@
    "photo": "first-tablets"
   },
   {
-   "when": "17 August 2022",
-   "year": 2022,
-   "where": "208 cities",
-   "lon": 117.5,
-   "lat": -2.6,
-   "wide": true,
-   "title": "4,000 children, one class",
-   "text": "With Indomobil Finance we teach 208 cities at the same time and set a national MURI record.",
-   "photo": "imfi"
-  },
-  {
-   "when": "2022",
-   "year": 2022,
-   "where": "East Nusa Tenggara",
-   "lon": 123.6,
-   "lat": -10.17,
-   "title": "Further east",
-   "text": "With Wahana Visi Indonesia we reach more than 120 students in East Nusa Tenggara, and 120 more in West Kalimantan.",
-   "photo": "ntt"
-  },
-  {
    "when": "September 2023",
    "year": 2023,
    "where": "Phnom Penh, Cambodia",
    "lon": 104.92,
    "lat": 11.56,
    "title": "Across the border",
-   "text": "After the ASEAN Youth Summit we take our lessons to Cambodia, with 40 mentors and 250 students.",
+   "text": "Our first classes abroad, right after the ASEAN Youth Summit.",
    "photo": "asean"
   },
   {
@@ -79,7 +58,7 @@
    "lat": -2.6,
    "wide": true,
    "title": "Our first national webinar",
-   "text": "Run by the two new branches together, with more than 290 registrants from over 150 institutions.",
+   "text": "Organised by the two new branches together.",
    "photo": "cover-national-webinar-2026"
   }
  ],

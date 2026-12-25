@@ -258,6 +258,7 @@
     });
     var menu = $('#menu'); $('.nav-menu').addEventListener('click', function () { menu.showModal(); });
     GD.dialog(menu);
+    menu.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.pathname === location.pathname) GD.close(menu); }); // a link to a place on this page
   }
 
   GD.dialog = function (d) {
@@ -271,9 +272,10 @@
 
   function reveals() {
     var lit = $$('[data-light]');
-    if (lit.length && window.ScrollTrigger) lit.forEach(function (s) {
+    var line = function (s) { return s && s.dataset.from || '55%'; }; // where on the screen this section's light takes over from the one above
+    if (lit.length && window.ScrollTrigger) lit.forEach(function (s, i) {
       var d = s.dataset.light.split(',').map(Number), f = function () { GD.light.set(d[0], d[1], d[2], d[3], d[4]); };
-      ScrollTrigger.create({ trigger: s, start: 'top 55%', end: 'bottom 55%', onEnter: f, onEnterBack: f, refreshPriority: -1 });
+      ScrollTrigger.create({ trigger: s, start: 'top ' + line(s), end: 'bottom ' + line(lit[i + 1]), onEnter: f, onEnterBack: f, refreshPriority: -1 });
     });
     if (!('IntersectionObserver' in window)) { root.classList.remove('js'); return; }
     var io = new IntersectionObserver(function (es) {

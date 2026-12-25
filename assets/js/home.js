@@ -4,7 +4,7 @@
   var GD = (window.GD = window.GD || {});
   GD.page = function () {
     var $ = GD.$, $$ = GD.$$, mm = window.gsap && gsap.matchMedia();
-    hero(); words(); film(); ring(); runs(); snaps();
+    hero(); partner(); words(); film(); ring(); runs(); snaps();
     if (!GD.reduce && mm) { bang(mm); route(); drawer(mm); stage(mm); }
 
     /* Hero: the slogan sharpens out of pixels, and breaks back into them under the cursor. */
@@ -15,11 +15,17 @@
       gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 20%', scrub: 0.4 } }).to('.hero-in', { yPercent: -14, opacity: 0.15, ease: 'none' }, 0);
     }
 
+    /* The hero has its own partner button, so the one in the header waits until that one is out of sight. */
+    function partner() {
+      var bar = $('.bar'), b = $('.hero .btns'); if (!('IntersectionObserver' in window)) { bar.classList.add('ask'); return; }
+      new IntersectionObserver(function (e) { bar.classList.toggle('ask', !e[0].isIntersecting); }).observe(b);
+    }
+
     /* Bang, bang, bang: three giant numbers hit the screen, then file themselves into folders. */
     function bang(mm) {
       mm.add({ wide: '(min-width: 761px)', slim: '(max-width: 760px)' }, function (c) {
         var pin = $('.bang-pin'), sec = $('.bang'), cards = $$('.stat'), bigs = $$('.big'), layer = $('.bang-big'), at = 0, tw; layer.style.display = 'block';
-        sec.style.height = c.conditions.wide ? '330vh' : '290vh'; pin.classList.add('stick');
+        sec.style.height = c.conditions.wide ? '290vh' : '210vh'; pin.classList.add('stick');
         var counters = bigs.map(function () { return { v: 1 }; });
         var paint = function (i) {
           var t = $('b', bigs[i]), n = (GD.numbers || {})[t.dataset.live] || +t.textContent.replace(/\D/g, '');
@@ -52,7 +58,8 @@
         ScrollTrigger.create({ trigger: pin, start: 'top 45%', onEnter: function () { if (at < 1) go(1); }, onLeaveBack: function () { go(0); } });
         ScrollTrigger.create({
           trigger: sec, start: 'top top', end: 'bottom bottom',
-          onUpdate: function (s) { var p = s.progress; go(p < 0.24 ? 1 : p < 0.5 ? 2 : p < 0.76 ? 3 : 4); cards.forEach(function (k, i) { k.style.setProperty('--load', GD.clamp(p * 1.25 - i * 0.07, 0, 1).toFixed(3)); }); }
+          onLeave: function () { at = 4; if (tw) tw.kill(); tw = gsap.to(tl, { time: tl.labels.s4, duration: 0.45, ease: 'none' }); }, // a fast scroll must not leave folders half way
+          onUpdate: function (s) { var p = s.progress; if (p < 1) go(p < 0.2 ? 1 : p < 0.42 ? 2 : p < 0.64 ? 3 : 4); cards.forEach(function (k, i) { k.style.setProperty('--load', GD.clamp(p * 1.25 - i * 0.07, 0, 1).toFixed(3)); }); }
         });
         return function () { tl.kill(); layer.style.display = sec.style.height = ''; pin.classList.remove('stick'); };
       });
@@ -100,7 +107,7 @@
       ['indonesia', 'others'].forEach(function (k, g) { D[k].split(';').forEach(function (row) { var a = row.split(':'), j = +a[0]; a[1].split(',').forEach(function (s) { var q = s.split('-'), e = +(q[1] || q[0]); for (var i = +q[0]; i <= e; i++) { X.push(D.x0 + i * D.s + (j % 2 ? D.s / 2 : 0)); Y.push(D.y0 + j * D.h); G.push(g); } }); }); });
       var n = X.length, W = stops.map(function (s) { var a = new Float32Array(n); for (var i = 0; i < n; i++) { var dx = X[i] - s.x, dy = Y[i] - s.y; a[i] = s.wide ? Math.sqrt((X[i] - 106.8) * (X[i] - 106.8) + dy * dy) : Math.exp(-(dx * dx + dy * dy) / 1.1); } return a; });
       var ttl = $('h2', pin), box = { l: 0, r: 0, t: 0, b: 0 }, w, h, d, slim, pos = 0, target = 0, seen = false, t0 = 0;
-      function size() { sec.style.height = 100 + N * (innerWidth < 761 ? 52 : 60) + 'vh'; d = Math.min(1.75, devicePixelRatio || 1); w = pin.clientWidth; h = pin.clientHeight; cv.width = w * d; cv.height = h * d; slim = w < 761; var pr = pin.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(ttl); var tr = g.getBoundingClientRect(); box = { l: tr.left - pr.left, r: tr.right - pr.left, t: tr.top - pr.top, b: tr.bottom - pr.top }; }
+      function size() { sec.style.height = 100 + N * (innerWidth < 761 ? 40 : 58) + 'vh'; d = Math.min(1.75, devicePixelRatio || 1); w = pin.clientWidth; h = pin.clientHeight; cv.width = w * d; cv.height = h * d; slim = w < 761; var pr = pin.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(ttl); var tr = g.getBoundingClientRect(); box = { l: tr.left - pr.left, r: tr.right - pr.left, t: tr.top - pr.top, b: tr.bottom - pr.top + 50 }; }
       size();
       var zoom = function (s) { return s.wide ? Math.min(w / (slim ? 47 : 62), h / 24) : Math.min(w, 1500) / (slim ? 13 : 20); };
       var BK = 10, buckets = []; for (var k = 0; k <= BK; k++) buckets.push([]);
@@ -110,7 +117,7 @@
         if (!seen) return; requestAnimationFrame(frame); var dt = Math.min(0.05, (t - t0) / 1000); t0 = t; pos += (target - pos) * (1 - Math.pow(0.0004, dt));
         var i = Math.min(N - 1, Math.floor(pos)), j = Math.min(N - 1, i + 1), fr = pos - i, e = GD.ease(fr), A = stops[i], B = stops[j];
         var far = Math.sqrt(Math.pow(A.x - B.x, 2) + Math.pow(A.y - B.y, 2)), za = zoom(A), zb = zoom(B), z = Math.exp(GD.lerp(Math.log(za), Math.log(zb), e)) * (1 - Math.sin(e * Math.PI) * Math.min(0.5, far * 0.03));
-        var cx = GD.lerp(A.x, B.x, e), cy = GD.lerp(A.y, B.y, e), ox = w * (slim ? 0.5 : 0.66), oy = h * (slim ? 0.3 : 0.45), s = Math.max(0.62, z * D.s * 0.33);
+        var cx = GD.lerp(A.x, B.x, e), cy = GD.lerp(A.y, B.y, e), ox = w * (slim ? 0.5 : 0.66), oy = h * (slim ? 0.39 : 0.47), s = Math.max(0.62, z * D.s * 0.33);
         var lit = stops.map(function (_, q) { return GD.clamp(pos - q + 1, 0, 1); });
         ctx.setTransform(d, 0, 0, d, 0, 0); ctx.clearRect(0, 0, w, h); buckets.forEach(function (b) { b.length = 0; });
         for (var p = 0; p < n; p++) {
@@ -122,6 +129,7 @@
         for (var b = 0; b <= BK; b++) { var a = buckets[b]; if (!a.length) continue; ctx.fillStyle = col[b]; ctx.beginPath(); for (p = 0; p < a.length; p += 3) { var r = a[p + 2] * (0.8 + b / BK * 0.5); ctx.moveTo(a[p] + r, a[p + 1]); ctx.arc(a[p], a[p + 1], r, 0, 6.29); } ctx.fill(); }
         var sx = function (c) { return (c.x - cx) * z + ox; }, sy = function (c) { return -(c.y - cy) * z + oy; };
         ctx.lineWidth = 2; ctx.lineCap = 'round'; ctx.strokeStyle = 'rgba(255,255,255,.75)';
+        ctx.save(); ctx.beginPath(); ctx.rect(0, 0, w, h); ctx.rect(box.l - 14, 0, box.r - box.l + 28, box.b + 8); ctx.clip('evenodd'); // flight lines and pins never cross the title
         for (q = 0; q < N - 1; q++) {
           var m = GD.ease(GD.clamp(pos - q, 0, 1)); if (!m || stops[q].wide || stops[q + 1].wide) continue; var x1 = sx(stops[q]), y1 = sy(stops[q]), x2 = sx(stops[q + 1]), y2 = sy(stops[q + 1]), mx = (x1 + x2) / 2, my = (y1 + y2) / 2 - Math.abs(x2 - x1) * 0.28 - 20;
           ctx.globalAlpha = q < i - 1 ? 0.3 : 0.85; ctx.beginPath(); ctx.moveTo(x1, y1); for (var g = 0.04; g <= m + 0.001; g += 0.04) ctx.lineTo((1 - g) * (1 - g) * x1 + 2 * (1 - g) * g * mx + g * g * x2, (1 - g) * (1 - g) * y1 + 2 * (1 - g) * g * my + g * g * y2); ctx.stroke();
@@ -131,6 +139,7 @@
           if (c.wide || lit[q] <= 0) return; var x = sx(c), y = sy(c), near = 1 - Math.min(1, Math.abs(pos - q) * 2.2); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(x, y, 3 + near * 4, 0, 6.29); ctx.fill();
           if (near > 0) { ctx.lineWidth = 4; for (var g = 0; g < 3; g++) { var ph = (t / 1500 + 1 - g * 0.16) % 1; arc(x, y, 17 + g * 12, (near * (0.25 + 0.75 * Math.pow(1 - ph, 2))).toFixed(2)); } ctx.lineWidth = 2; }
         });
+        ctx.restore();
       }
       var act = -1;
       function set(i) { if (i === act) return; act = i; stops.forEach(function (s, q) { s.el.classList.toggle('is', q === i); s.el.classList.toggle('past', q < i); }); btns.forEach(function (b, q) { b.classList.toggle('is', q === i); if (q === i) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current'); }); }

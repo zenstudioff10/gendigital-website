@@ -24,7 +24,8 @@ export const tab = (label = '', attr = '') => `<span class="tab"${attr}>${label}
 export const btn = (href, text, o = {}) => `<a class="btn ${o.ghost ? 'btn-ghost' : ''}" href="${href}"${o.ext ? ' target="_blank" rel="noopener"' : ''}><span>${text}</span>${icon(o.icon || 'arrow-right')}</a>`;
 
 export const SECTIONS = [['record', 'Track record', 'Track <em>record</em>', 'Governments, companies, universities and large NGOs we have worked with.'], ['service', 'Service and outreach', 'Service and <em>outreach</em>', 'Classes for children and communities who grow up without access to technology.'], ['community', 'Community engagement', 'Community <em>engagement</em>', 'Hackathons, seminars and open days that bring students, schools and professionals together.']];
-const NAV = [['Home', 'index.html'], ['Our Work', 'work.html', [...SECTIONS.map(s => [s[1], `work.html#${s[0]}`]), ['Fundraising', 'fundraising.html']]], ['What We Teach', 'learn.html', [['Topics', 'learn.html#topics'], ['Video lessons', 'learn.html#watch'], ['Articles', 'learn.html#read']]], ['Growth', 'growth.html'], ['Team', 'team.html', [['Jakarta', 'team.html'], ['Bandung and Yogyakarta', 'team.html#branches'], ['Join us', 'team.html#join']]], ['Contact', 'contact.html']];
+// Contact is the button on the right of the header, so the list itself stays short.
+const NAV = [['Home', 'index.html'], ['Our Work', 'work.html', [...SECTIONS.map(s => [s[1], `work.html#${s[0]}`]), ['Fundraising', 'fundraising.html']]], ['What We Teach', 'learn.html', [['Topics', 'learn.html#topics'], ['Video lessons', 'learn.html#watch'], ['Articles', 'learn.html#read']]], ['Growth', 'growth.html'], ['Team', 'team.html', [['Jakarta', 'team.html'], ['Bandung and Yogyakarta', 'team.html#branches'], ['Join us', 'team.html#join']]]];
 // The 2025 learners per branch as circles. The areas are true to the numbers.
 export const rings = () => { const y = site.year, max = Math.max(...y.branches.map(b => b[1])); return `<ul class="orbs">${y.branches.map(([n, v], i) => `<li class="orb o${i}" style="--d:${Math.sqrt(v / max).toFixed(3)}" data-rise="${i * 2}"><b>${v}</b><span>${n}</span></li>`).join('')}</ul>`; };
 
@@ -61,9 +62,9 @@ ${head}${['vendor/gsap.min', 'vendor/ScrollTrigger.min', 'vendor/lenis.min', 'co
 <header class="bar"><nav class="nav glass" aria-label="Main">
 <a class="logo" href="${base}index.html" aria-label="GenDigital Academy, home"><img src="${base}assets/img/logo-white.png" width="444" height="163" alt=""></a>
 <ul class="nav-links"><li class="nav-pill" aria-hidden="true"></li>${links}</ul>
-<button class="nav-menu" type="button" aria-haspopup="dialog">${icon('list')}<span>Menu</span></button>
+<div class="nav-end"><a class="nav-partner" href="${base}contact.html"${on('contact.html')}>Partner with us</a><button class="nav-menu" type="button" aria-haspopup="dialog" aria-label="Menu">${icon('list')}</button></div>
 </nav></header>
-<dialog id="menu" aria-label="Menu"><button class="round" data-close type="button" aria-label="Close menu">${icon('x')}</button><ul>${NAV.map(([t, h, sub]) => `<li><a href="${base}${h}"${on(h)}>${t}</a>${sub ? `<span>${sub.map(([a, b]) => `<a href="${base}${b}">${a}</a>`).join('')}</span>` : ''}</li>`).join('')}</ul></dialog>
+<dialog id="menu" aria-label="Menu"><button class="round" data-close type="button" aria-label="Close menu">${icon('x')}</button><ul>${NAV.map(([t, h, sub]) => `<li><a href="${base}${h}"${on(h)}>${t}</a>${sub ? `<span>${sub.map(([a, b]) => `<a href="${base}${b}">${a}</a>`).join('')}</span>` : ''}</li>`).join('')}</ul><div class="menu-end">${btn(base + 'contact.html', 'Partner with us')}<a class="link" href="mailto:${site.email}">${icon('envelope-simple')}${site.email}</a></div></dialog>
 <main id="main">
 ${body}
 </main>
@@ -78,11 +79,11 @@ ${footer(base, active)}
 }
 
 function footer(b, active) {
-  return `<footer class="foot" data-light="0.5,2.7,-0.35,0.62">
+  return `<footer class="foot"${active === 'contact.html' ? '' : ' data-light="0.45,2.7,-0.46,0.56" data-from="30%"'}>
 ${active === 'contact.html' ? '' : `<div class="wrap foot-cta"><h2 data-tone-text>Help us raise the <em>next</em> generation</h2><p data-rise="1">Fund a programme, share your tools or bring us to a community that needs a class.</p><p data-rise="2">${btn(b + 'contact.html', 'Partner with us')}</p></div>`}
 <div class="wrap foot-links">
-<ul>${NAV.map(([t, h]) => `<li><a href="${b}${h}">${t}</a></li>`).join('')}<li><a href="${b}fundraising.html">Fundraising</a></li></ul>
-<ul class="social"><li><a href="${site.instagram}" target="_blank" rel="noopener">${icon('instagram-logo')}Instagram</a></li><li><a href="${site.youtube}" target="_blank" rel="noopener">${icon('youtube-logo')}YouTube</a></li><li><a href="${site.linkedin}" target="_blank" rel="noopener">${icon('linkedin-logo')}LinkedIn</a></li><li><a href="mailto:${site.email}">${icon('envelope-simple')}${site.email}</a></li></ul>
+<ul>${[...NAV.slice(1), ['Fundraising', 'fundraising.html'], ['Contact', 'contact.html']].map(([t, h]) => `<li><a href="${b}${h}"${h === active ? ' aria-current="page"' : ''}>${t}</a></li>`).join('')}</ul>
+${active === 'contact.html' ? '' : `<ul class="social"><li><a href="${site.instagram}" target="_blank" rel="noopener">${icon('instagram-logo')}Instagram</a></li><li><a href="${site.youtube}" target="_blank" rel="noopener">${icon('youtube-logo')}YouTube</a></li><li><a href="${site.linkedin}" target="_blank" rel="noopener">${icon('linkedin-logo')}LinkedIn</a></li><li><a href="mailto:${site.email}">${icon('envelope-simple')}${site.email}</a></li></ul>`}
 </div>
 <div class="wordmark" aria-hidden="true"><span class="wm-line">gendigital</span><span class="wm-fill">gendigital</span></div>
 <p class="wrap legal">&copy; 2018-${new Date().getFullYear()} GenDigital Academy. A non-profit run by students in Jakarta, Bandung and Yogyakarta.</p>
