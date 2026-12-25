@@ -21,11 +21,12 @@
       new IntersectionObserver(function (e) { bar.classList.toggle('ask', !e[e.length - 1].isIntersecting); }).observe(b);
     }
 
-    /* Bang, bang, bang: three giant numbers hit the screen, then file themselves into folders. */
+    /* Bang, bang, bang: three giant numbers hit the screen, then file themselves into folders.
+       It plays by itself, once, as soon as the section is on screen. Scrolling neither drives it nor is needed. */
     function bang(mm) {
-      mm.add({ wide: '(min-width: 761px)', slim: '(max-width: 760px)' }, function (c) {
-        var pin = $('.bang-pin'), sec = $('.bang'), cards = $$('.stat'), bigs = $$('.big'), layer = $('.bang-big'), at = 0, tw; layer.style.display = 'block';
-        sec.style.height = c.conditions.wide ? '290vh' : '210vh'; pin.classList.add('stick');
+      var done = false;
+      mm.add({ wide: '(min-width: 761px)', slim: '(max-width: 760px)' }, function () {
+        var pin = $('.bang-pin'), sec = $('.bang'), cards = $$('.stat'), bigs = $$('.big'), layer = $('.bang-big'); layer.style.display = 'block';
         var counters = bigs.map(function () { return { v: 1 }; });
         var paint = function (i) {
           var t = $('b', bigs[i]), n = (GD.numbers || {})[t.dataset.live] || +t.textContent.replace(/\D/g, '');
@@ -37,31 +38,28 @@
         var low = function () { return pin.offsetHeight * 0.5; };
         gsap.set(cards, { opacity: 0, y: function () { return low() + 160; }, rotateX: -38, transformPerspective: 1100, transformOrigin: '50% 100%' });
         gsap.set(bigs, { opacity: 0 });
-        tl.addLabel('s0', 0);
         bigs.forEach(function (b, i) {
           var t = i * 2;
           if (i) file(i - 1, t);
           tl.set(b, { opacity: 1 }, t + (i ? 0.3 : 0.01))
             .fromTo(b, { scale: 2.6, rotation: i % 2 ? 5 : -5 }, { scale: 1, rotation: 0, duration: 0.42, ease: 'power4.in', immediateRender: false }, t + (i ? 0.3 : 0.01))
-            .call(function () { if (!tl.reversed()) GD.light.flash(0.85); }, null, t + (i ? 0.72 : 0.42))
+            .call(function () { GD.light.flash(0.85); }, null, t + (i ? 0.72 : 0.42))
             .fromTo(pin, { y: 0 }, { keyframes: { y: [14, -8, 4, 0] }, duration: 0.34, ease: 'power1.out', immediateRender: false }, t + (i ? 0.72 : 0.42))
-            .fromTo(counters[i], { v: 0 }, { v: 1, duration: 0.95, ease: 'power3.out', onUpdate: paint, onUpdateParams: [i], immediateRender: false }, t + (i ? 0.4 : 0.1))
-            .addLabel('s' + (i + 1), t + 1.6);
+            .fromTo(counters[i], { v: 0 }, { v: 1, duration: 0.95, ease: 'power3.out', onUpdate: paint, onUpdateParams: [i], immediateRender: false }, t + (i ? 0.4 : 0.1));
         });
-        file(2, 6); tl.to(cards, { y: 0, rotateX: 0, duration: 0.95, ease: 'expo.inOut', stagger: 0.07 }, 6.45).addLabel('s4', 7.65);
+        file(2, 6); tl.to(cards, { y: 0, rotateX: 0, duration: 0.95, ease: 'expo.inOut', stagger: 0.07 }, 6.45)
+          .fromTo(cards, { '--load': 0 }, { '--load': 1, duration: 1.2, ease: 'power2.inOut', stagger: 0.12 }, 6.9);
         function file(i, t) {
           tl.to(bigs[i], { x: function () { var r = $('.stat-num b', cards[i]).getBoundingClientRect(), p = pin.getBoundingClientRect(); return r.left + r.width / 2 - p.left - p.width / 2; }, y: function () { return low() + 40; }, scale: 0.17, duration: 0.62, ease: 'power3.inOut' }, t)
             .to(bigs[i], { opacity: 0, duration: 0.16 }, t + 0.5)
             .to(cards[i], { opacity: 1, duration: 0.2 }, t + 0.18).to(cards[i], { y: low, rotateX: -12, duration: i < 2 ? 0.7 : 0.25, ease: 'expo.out' }, t + 0.18);
         }
-        var go = function (n) { if (n === at) return; at = n; if (tw) tw.kill(); tw = gsap.to(tl, { time: tl.labels['s' + n], duration: Math.min(1.9, Math.abs(tl.labels['s' + n] - tl.time())), ease: 'none' }); };
-        ScrollTrigger.create({ trigger: pin, start: 'top 45%', onEnter: function () { if (at < 1) go(1); }, onLeaveBack: function () { go(0); } });
-        ScrollTrigger.create({
-          trigger: sec, start: 'top top', end: 'bottom bottom',
-          onLeave: function () { at = 4; if (tw) tw.kill(); tw = gsap.to(tl, { time: tl.labels.s4, duration: 0.45, ease: 'none' }); }, // a fast scroll must not leave folders half way
-          onUpdate: function (s) { var p = s.progress; if (p < 1) go(p < 0.2 ? 1 : p < 0.42 ? 2 : p < 0.64 ? 3 : 4); cards.forEach(function (k, i) { k.style.setProperty('--load', GD.clamp(p * 1.25 - i * 0.07, 0, 1).toFixed(3)); }); }
-        });
-        return function () { tl.kill(); layer.style.display = sec.style.height = ''; pin.classList.remove('stick'); };
+        var play = function () { if (done) return; done = true; wait.kill(); tl.timeScale(1.15).play(); };
+        var wait = gsap.delayedCall(0.45, play).pause();
+        if (done) { tl.progress(1, true); bigs.forEach(function (b, i) { counters[i].v = 1; paint(i); }); } // the window changed size after it had played
+        ScrollTrigger.create({ trigger: sec, start: 'top 55%', onEnter: function () { wait.restart(true); }, onLeaveBack: function () { wait.pause(); } }); // stopped with the section half in view
+        ScrollTrigger.create({ trigger: sec, start: 'top 22%', end: 'bottom 40%', onEnter: play, onLeave: function () { play(); gsap.to(tl, { timeScale: 9, duration: 0.2 }); } }); // a fast scroll must not leave folders half way
+        return function () { wait.kill(); tl.kill(); layer.style.display = ''; };
       });
     }
 
