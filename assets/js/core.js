@@ -258,6 +258,15 @@
     });
     var menu = $('#menu'); $('.nav-menu').addEventListener('click', function () { menu.showModal(); });
     GD.dialog(menu);
+    /* One group of small links open at a time, so the whole menu stays in view. */
+    var rows = $$('.menu-list > li > button', menu);
+    rows.forEach(function (b) {
+      b.addEventListener('click', function () {
+        var v = b.getAttribute('aria-expanded') !== 'true';
+        rows.forEach(function (o) { var on = o === b && v; o.setAttribute('aria-expanded', on); o.parentNode.classList.toggle('open', on); });
+        if (v) setTimeout(function () { b.parentNode.scrollIntoView({ block: 'nearest', behavior: GD.reduce ? 'auto' : 'smooth' }); }, GD.reduce ? 0 : 280);
+      });
+    });
     menu.addEventListener('click', function (e) { var a = e.target.closest('a'); if (a && a.pathname === location.pathname) GD.close(menu); }); // a link to a place on this page
   }
 

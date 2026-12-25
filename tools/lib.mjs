@@ -64,7 +64,11 @@ ${head}${['vendor/gsap.min', 'vendor/ScrollTrigger.min', 'vendor/lenis.min', 'co
 <ul class="nav-links"><li class="nav-pill" aria-hidden="true"></li>${links}</ul>
 <div class="nav-end"><a class="nav-partner" href="${base}contact.html"${on('contact.html')}>Partner with us</a><button class="nav-menu" type="button" aria-haspopup="dialog" aria-label="Menu">${icon('list')}</button></div>
 </nav></header>
-<dialog id="menu" aria-label="Menu"><button class="round" data-close type="button" aria-label="Close menu">${icon('x')}</button><ul>${NAV.map(([t, h, sub]) => `<li><a href="${base}${h}"${on(h)}>${t}</a>${sub ? `<span>${sub.map(([a, b]) => `<a href="${base}${b}">${a}</a>`).join('')}</span>` : ''}</li>`).join('')}</ul><div class="menu-end">${btn(base + 'contact.html', 'Partner with us')}<a class="link" href="mailto:${site.email}">${icon('envelope-simple')}${site.email}</a></div></dialog>
+<dialog id="menu" aria-label="Menu">
+<div class="menu-top"><a class="logo" href="${base}index.html"><img src="${base}assets/img/logo-white.png" width="444" height="163" alt="GenDigital Academy, home"></a><button class="nav-menu" data-close type="button" aria-label="Close menu" autofocus>${icon('x')}</button></div>
+<ul class="menu-list">${NAV.map(([t, h, sub], i) => `<li style="--i:${i}"${sub && h === active ? ' class="open"' : ''}><a href="${base}${h}"${on(h)}>${t}</a>${sub ? `<button type="button" aria-expanded="${h === active}" aria-controls="menu-${i}" aria-label="More in ${t}">${icon('caret-down')}</button><div class="menu-sub" id="menu-${i}"><ul>${sub.map(([a, b]) => `<li><a href="${base}${b}">${a}${icon('arrow-right')}</a></li>`).join('')}</ul></div>` : ''}</li>`).join('')}</ul>
+<div class="menu-end">${btn(base + 'contact.html', 'Partner with us')}<a class="link" href="mailto:${site.email}">${icon('envelope-simple')}${site.email}</a></div>
+</dialog>
 <main id="main">
 ${body}
 </main>
