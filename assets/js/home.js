@@ -22,9 +22,23 @@
     }
 
     /* Bang, bang, bang: three giant numbers hit the screen, then file themselves into folders.
-       It plays by itself, once, as soon as the section is on screen. Scrolling neither drives it nor is needed. */
+       It plays by itself, once. One swipe down is enough: the page glides to the scene and stays there while the numbers show one by one. */
     function bang(mm) {
-      var done = false;
+      var done = false, landed = false, sec0 = $('.bang'), root = document.documentElement, swipe = 0, finger = false, late = false;
+      var mark = function () { swipe = performance.now(); }, on = function (n, f) { addEventListener(n, f, { passive: true }); };
+      on('wheel', mark); on('touchmove', mark); on('click', function () { swipe = 0; }); // links go where they point
+      on('touchstart', function () { finger = true; late = false; }); on('touchend', function () { finger = false; if (late) { late = false; glide(); } }); on('touchcancel', function () { finger = false; });
+      function glide() {
+        if (finger) { late = true; return; } // never pull the page out from under a finger
+        var top = function () { return sec0.getBoundingClientRect().top + scrollY; }, gap = top() - scrollY;
+        if (landed || !swipe || performance.now() - swipe > 1500 || gap < -innerHeight * 0.5 || gap > innerHeight) return; // a long swipe may end a little past it
+        landed = true;
+        if (GD.lenis) { GD.lenis.scrollTo(top(), { duration: 0.95, lock: true, force: true, onComplete: function () { GD.lenis.stop(); rest(performance.now()); } }); return; }
+        var from = scrollY, k = { v: 0 }; root.style.overflow = 'hidden'; // ends what is left of the swipe
+        gsap.to(k, { v: 1, duration: 0.75, ease: 'power3.out', onUpdate: function () { scrollTo(0, from + (top() - from) * k.v); }, onComplete: function () { root.style.overflow = ''; } });
+      }
+      /* A trackpad keeps sending movement after the fingers lift. Let that fade before the page listens again. */
+      function rest(t0) { var now = performance.now(); if (now - swipe > 170 || now - t0 > 1500) GD.lenis.start(); else setTimeout(rest, 60, t0); }
       mm.add({ wide: '(min-width: 761px)', slim: '(max-width: 760px)' }, function () {
         var pin = $('.bang-pin'), sec = $('.bang'), cards = $$('.stat'), bigs = $$('.big'), layer = $('.bang-big'); layer.style.display = 'block';
         var counters = bigs.map(function () { return { v: 1 }; });
@@ -56,10 +70,13 @@
         }
         var play = function () { if (done) return; done = true; wait.kill(); tl.timeScale(1.15).play(); };
         var wait = gsap.delayedCall(0.45, play).pause();
+        var hurry = gsap.delayedCall(0.12, function () { if (sec.getBoundingClientRect().bottom < innerHeight * 0.45) tl.timeScale(9); }).pause(); // scrolled on: a fast scroll must not leave folders half way
         if (done) { tl.progress(1, true); bigs.forEach(function (b, i) { counters[i].v = 1; paint(i); }); } // the window changed size after it had played
+        var land = function (s) { if (!landed && s.direction === 1 && tl.progress() < 1) glide(); };
+        ScrollTrigger.create({ trigger: sec, start: 'top 92%', end: 'top top', onEnter: land, onUpdate: land });
         ScrollTrigger.create({ trigger: sec, start: 'top 55%', onEnter: function () { wait.restart(true); }, onLeaveBack: function () { wait.pause(); } }); // stopped with the section half in view
-        ScrollTrigger.create({ trigger: sec, start: 'top 22%', end: 'bottom 40%', onEnter: play, onLeave: function () { play(); gsap.to(tl, { timeScale: 9, duration: 0.2 }); } }); // a fast scroll must not leave folders half way
-        return function () { wait.kill(); tl.kill(); layer.style.display = ''; };
+        ScrollTrigger.create({ trigger: sec, start: 'top 22%', end: 'bottom 40%', onEnter: play, onLeave: function () { play(); if (!finger || landed) hurry.restart(true); }, onEnterBack: function () { hurry.pause(); if (tl.progress() < 1) tl.timeScale(1.15); } });
+        return function () { wait.kill(); hurry.kill(); tl.kill(); layer.style.display = ''; };
       });
     }
 
