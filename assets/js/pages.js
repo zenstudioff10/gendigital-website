@@ -62,7 +62,7 @@
         ps.forEach(function (p) { p.el.style.transform = 'translate(' + X(p.x) + 'px,' + Y(p.y) + 'px)'; });
       };
       ps.forEach(function (p, i) { p.el.addEventListener('pointerenter', function () { hot = i; paint(); }); p.el.addEventListener('pointerleave', function () { hot = -1; paint(); }); });
-      addEventListener('resize', paint); if (GD.reduce) { glow = 1; paint(); wm.classList.add('on'); } else { paint(); new IntersectionObserver(function (e) { if (e[0].isIntersecting && !on) { on = true; wm.classList.add('on'); GD.run(1600, function (k) { glow = GD.ease(k); paint(); }); } }, { threshold: 0.4 }).observe(wm); }
+      addEventListener('resize', paint); if (GD.reduce) { glow = 1; paint(); wm.classList.add('on'); } else { paint(); new IntersectionObserver(function (e) { if (e[e.length - 1].isIntersecting && !on) { on = true; wm.classList.add('on'); GD.run(1600, function (k) { glow = GD.ease(k); paint(); }); } }, { threshold: 0.4 }).observe(wm); }
     }
 
     /* Growth: each branch as the brightest point on its own piece of the map. */
@@ -83,7 +83,7 @@
       if (GD.reduce) { k = 1; draw(0); addEventListener('resize', function () { draw(0); }); return; }
       draw(0);
       var last = 0, loop = function (t) { if (!seen) return; requestAnimationFrame(loop); if (t - last < 30) return; last = t; k = Math.min(1, k + 0.03); draw(t); };
-      new IntersectionObserver(function (e) { var was = seen; seen = e[0].isIntersecting; if (seen && !was) requestAnimationFrame(loop); }, { threshold: 0.15 }).observe(box);
+      new IntersectionObserver(function (e) { var was = seen; seen = e[e.length - 1].isIntersecting; if (seen && !was) requestAnimationFrame(loop); }, { threshold: 0.15 }).observe(box);
     });
 
     /* Learn: watch or read, filter, show more, play. */

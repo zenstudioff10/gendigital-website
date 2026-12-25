@@ -125,12 +125,20 @@ dialog.closing { animation: out .24s both var(--io); } dialog.closing::backdrop 
 
 /* hero */
 .hero { --peek: clamp(96px, 15vh, 150px); position: relative; min-height: calc(100dvh - var(--peek)); display: grid; grid-template-columns: minmax(0, 1fr); align-items: center; padding: 96px 0 clamp(24px, 4vh, 48px); overflow: clip; text-align: center; }
-.slogan { position: relative; width: max-content; max-width: 100%; margin-inline: auto; font-size: min(8.9vw, 18.5vh, 148px); line-height: .98; letter-spacing: -.045em; cursor: default; }
+.slogan { position: relative; width: max-content; max-width: 100%; margin-inline: auto; font-size: min(8.9vw, 15vh, 148px); line-height: .98; letter-spacing: -.045em; cursor: default; }
 .slogan span { display: block; white-space: nowrap; padding-bottom: .02em; } .slogan em { letter-spacing: -.035em; line-height: .8; }
 .js .slogan:not(.on), .slogan.px { -webkit-text-fill-color: transparent; }
 .hero-sub { display: grid; justify-items: center; gap: clamp(20px, 3.4vh, 32px); margin-top: clamp(24px, 5vh, 52px); }
 .hero-sub p { max-width: 44ch; text-wrap: balance; font-size: clamp(1.02rem, 1.35vw, 1.28rem); line-height: 1.5; color: #fff; } .hero-sub .btns { justify-content: center; }
 .js .hero-sub { opacity: 0; } .js .hero-sub.on { opacity: 1; transition: opacity .9s; }
+/* The partner logos can look like the end of the page, so this says there is more and takes you there. */
+.hero { grid-template-rows: 1fr auto; row-gap: clamp(10px, 2vh, 20px); padding-bottom: clamp(12px, 2vh, 20px); }
+.cue { justify-self: center; } .cue a { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 4px; color: #fff; font-weight: 500; text-decoration: none; }
+.cue span { display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; overflow: clip; background: rgb(16 25 34 / .42); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .45); transition: background .25s; } .cue .i { rotate: 90deg; }
+.js .cue { opacity: 0; } .js .cue.on { opacity: 1; transition: opacity .9s .5s; }
+@media (hover: hover) and (pointer: fine) { .cue a:hover span { background: rgb(255 255 255 / .24); } }
+@media (prefers-reduced-motion: no-preference) { .cue .i { animation: cue 2.6s cubic-bezier(.65, 0, .35, 1) 2s infinite; } }
+@keyframes cue { 0%, 40%, 100% { transform: none; } 65% { transform: translateX(6px); } }
 
 /* bang */
 .bang { position: relative; overflow: clip; }
@@ -248,7 +256,7 @@ dialog.closing { animation: out .24s both var(--io); } dialog.closing::backdrop 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; transition-delay: 0s !important; }
   .run { overflow: visible; -webkit-mask: none; mask: none; } .run-names li { padding: 0 18px; font-size: 1rem; } .run { min-width: 0; } .runs { grid-template-columns: minmax(0, 1fr); } .run li { max-width: 100%; } .run-names li { white-space: normal; text-align: center; } .run ul { animation: none; flex: 1; min-width: 0; flex-wrap: wrap; justify-content: center; padding: 0 var(--gut); } .run ul[aria-hidden], .runs .round { display: none; }
-  .js [data-rise], .js .bubble[data-rise] { opacity: 1; transform: none; } .js [data-tone-text]:not(.on) { -webkit-text-fill-color: currentColor; } .js [data-tone]:not(.on) > img { opacity: 1; } .js .hero-sub { opacity: 1; } .who .w { opacity: 1; }
+  .js [data-rise], .js .bubble[data-rise] { opacity: 1; transform: none; } .js [data-tone-text]:not(.on) { -webkit-text-fill-color: currentColor; } .js [data-tone]:not(.on) > img { opacity: 1; } .js .hero-sub, .js .cue { opacity: 1; } .who .w { opacity: 1; }
   ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
 }
 @media (prefers-reduced-transparency: reduce) { .glass, .frost, .path li:not(:last-child) { -webkit-backdrop-filter: none; backdrop-filter: none; background: #194766; } }
@@ -484,4 +492,4 @@ dialog.closing { animation: out .24s both var(--io); } dialog.closing::backdrop 
   .contact { padding-top: 108px; min-height: 0; gap: 24px; } .about { grid-template-columns: 1fr 1fr; } .about legend { grid-column: 1 / -1; } .about .way { grid-column: 1 / -1; } .about .way span { padding: 12px 16px 13px; } .reel { height: 74vw; } .find { padding-top: 9vh; } .find-in { gap: 18px; margin-top: 4vh; }
   .foot-links { margin-top: 7vh; } .foot-links ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 16px; } .foot-links .social li:last-child { grid-column: 1 / -1; }
 }
-@media (max-width: 350px) { .where-map li span { font-size: .72rem; } .logo img { width: 80px; } .nav { padding-left: 14px; } .nav-partner { padding: 0 13px; font-size: .86rem; } }
+@media (max-width: 350px) { .hero-sub .btn { padding: 0 6px; gap: 5px; font-size: .86rem; } .where-map li span { font-size: .72rem; } .logo img { width: 80px; } .nav { padding-left: 14px; } .nav-partner { padding: 0 13px; font-size: .86rem; } }

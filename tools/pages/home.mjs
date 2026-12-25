@@ -28,9 +28,10 @@ export default () => page({
   <h1 class="slogan" data-hold><span>Raised to <em>raise,</em></span> <span>taught to <em>teach,</em></span> <span>changed to <em>change.</em></span></h1>
   <div class="hero-sub"><p>Students giving underprivileged children across Indonesia their first real look at technology.</p><div class="btns">${btn('contact.html', 'Partner with us')}${btn('work.html', 'See our work', { ghost: 1 })}</div></div>
  </div>
+ <p class="cue"><a href="#partners">Scroll down<span>${icon('arrow-right')}</span></a></p>
 </section>
 
-<section class="band" aria-label="Partners">
+<section class="band" id="partners" aria-label="Partners">
  <div class="runs">${run('run-logos', 'Organisations we have worked with', site.partners.map(logo))}${run('run-names', 'More organisations we have worked with', others.map(n => `<li>${esc(n)}</li>`))}
  <button class="round" type="button" data-run aria-label="Pause the moving partners">${icon('pause')}${icon('play')}</button></div>
 </section>

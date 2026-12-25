@@ -10,15 +10,15 @@
     /* Hero: the slogan sharpens out of pixels, and breaks back into them under the cursor. */
     function hero() {
       var h = $('.slogan'), sub = $('.hero-sub');
-      Promise.all([document.fonts.ready, GD.opened]).then(function () { GD.pixelText(h, $('.hero')); setTimeout(function () { sub.classList.add('on'); }, GD.reduce ? 0 : 1300); });
+      Promise.all([document.fonts.ready, GD.opened]).then(function () { GD.pixelText(h, $('.hero')); setTimeout(function () { sub.classList.add('on'); $('.cue').classList.add('on'); }, GD.reduce ? 0 : 1300); });
       if (GD.reduce || !window.gsap) return;
-      gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 20%', scrub: 0.4 } }).to('.hero-in', { yPercent: -14, opacity: 0.15, ease: 'none' }, 0);
+      gsap.timeline({ scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom 20%', scrub: 0.4 } }).to('.hero-in', { yPercent: -14, opacity: 0.15, ease: 'none' }, 0).to('.cue a', { opacity: 0, ease: 'none', duration: 0.2 }, 0);
     }
 
     /* The hero has its own partner button, so the one in the header waits until that one is out of sight. */
     function partner() {
       var bar = $('.bar'), b = $('.hero .btns'); if (!('IntersectionObserver' in window)) { bar.classList.add('ask'); return; }
-      new IntersectionObserver(function (e) { bar.classList.toggle('ask', !e[0].isIntersecting); }).observe(b);
+      new IntersectionObserver(function (e) { bar.classList.toggle('ask', !e[e.length - 1].isIntersecting); }).observe(b);
     }
 
     /* Bang, bang, bang: three giant numbers hit the screen, then file themselves into folders. */
@@ -80,7 +80,7 @@
       ['play', 'pause'].forEach(function (e) { v.addEventListener(e, label); }); box.classList.add('paused');
       b.addEventListener('click', function () { want = v.paused; if (want) v.play().catch(function () {}); else v.pause(); });
       var cv, ctx, tex, bad = !GD.tone || GD.reduce, m = { x: 0, y: 0, r: 0, t: 0 }, st = { p: 0 };
-      new IntersectionObserver(function (e) { seen = e[0].isIntersecting; if (seen) { if (want) v.play().catch(function () {}); if (!bad) requestAnimationFrame(frame); } else v.pause(); }, { rootMargin: '120px' }).observe(box);
+      new IntersectionObserver(function (e) { seen = e[e.length - 1].isIntersecting; if (seen) { if (want) v.play().catch(function () {}); if (!bad) requestAnimationFrame(frame); } else v.pause(); }, { rootMargin: '120px' }).observe(box);
       if (bad) return;
       cv = document.createElement('canvas'); cv.setAttribute('aria-hidden', 'true'); ctx = cv.getContext('2d'); box.insertBefore(cv, b);
       var size = function () { var d = Math.min(1.25, devicePixelRatio || 1); cv.width = box.clientWidth * d; cv.height = box.clientHeight * d; cv._d = d; }; size(); addEventListener('resize', size);
@@ -149,7 +149,7 @@
         onUpdate: function (s) { var u = s.progress * (N - 0.45), i = Math.min(N - 1, Math.floor(u)), f = GD.clamp((u - i - 0.45) / 0.55, 0, 1); target = Math.min(N - 1, i + f); set(Math.min(N - 1, Math.round(target))); now.style.transform = 'translateX(' + target / N * (now.parentNode.clientWidth - 2 * parseFloat(getComputedStyle(now.parentNode).paddingLeft)) + 'px)'; }
       });
       btns.forEach(function (b, i) { b.addEventListener('click', function () { GD.scrollTo(tr.start + (tr.end - tr.start) * (i + 0.2) / (N - 0.45)); }); });
-      new IntersectionObserver(function (e) { var was = seen; seen = e[0].isIntersecting; if (seen && !was) requestAnimationFrame(function (t) { t0 = t; frame(t); }); }).observe(pin);
+      new IntersectionObserver(function (e) { var was = seen; seen = e[e.length - 1].isIntersecting; if (seen && !was) requestAnimationFrame(function (t) { t0 = t; frame(t); }); }).observe(pin);
     }
 
     /* File drawer: each project slides over the last one. */
@@ -207,13 +207,13 @@
       var up = function () { if (!drag) return; drag = null; turn(Math.round(to + GD.clamp(speed * 9, -2.4, 2.4))); speed = 0; }; addEventListener('pointerup', up); addEventListener('pointercancel', up);
       ds.forEach(function (d, i) { d.addEventListener('click', function () { if (moved > 8) return; var c = Math.round(to), k = ((i - c) % n + n) % n; turn(c + (k > n / 2 ? k - n : k)); }); });
       draw(); addEventListener('resize', draw); if (GD.reduce) return;
-      new IntersectionObserver(function (e) { var was = seen; seen = e[0].isIntersecting; if (seen && !met) { met = true; rot = to - 3.4; } if (seen && !was) loop(); }, { threshold: 0.12 }).observe(r);
+      new IntersectionObserver(function (e) { var was = seen; seen = e[e.length - 1].isIntersecting; if (seen && !met) { met = true; rot = to - 3.4; } if (seen && !was) loop(); }, { threshold: 0.12 }).observe(r);
     }
 
     /* Partner rows: they rest while off screen, and the button stops them. */
     function runs() {
       var u = $('.runs'), b = $('[data-run]'); if (!u || GD.reduce || !('IntersectionObserver' in window)) return;
-      new IntersectionObserver(function (e) { var on = e[0].isIntersecting; u.classList.toggle('off', !on); if (on) $$('img', u).forEach(function (i) { i.loading = 'eager'; }); }, { rootMargin: '500px 0px' }).observe(u);
+      new IntersectionObserver(function (e) { var on = e[e.length - 1].isIntersecting; u.classList.toggle('off', !on); if (on) $$('img', u).forEach(function (i) { i.loading = 'eager'; }); }, { rootMargin: '500px 0px' }).observe(u);
       b.addEventListener('click', function () { b.setAttribute('aria-label', u.classList.toggle('still') ? 'Move the partners again' : 'Pause the moving partners'); });
     }
   };
