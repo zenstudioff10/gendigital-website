@@ -21,32 +21,72 @@
       new IntersectionObserver(function (e) { bar.classList.toggle('ask', !e[e.length - 1].isIntersecting); }).observe(b);
     }
 
-    /* Bang, bang, bang: three giant numbers hit the screen, then file themselves into folders.
-       It plays by itself, once. One swipe down is enough: the page glides to the scene and stays there while the numbers show one by one. */
+    /* Bang, bang, bang: three giant numbers, one for each swipe. The first swipe glides to the scene and shows the first number.
+       The page then stays still: the next swipe files that number into its folder and shows the next one. After the third, the folders
+       settle by themselves and the page scrolls on as usual. A swipe back up goes one number back. */
     function bang(mm) {
-      var done = false, landed = false, seated = 0, held = false, sec0 = $('.bang'), root = document.documentElement, swipe = 0, finger = false, late = false;
-      var mark = function () { swipe = performance.now(); }, on = function (n, f) { addEventListener(n, f, { passive: true }); };
-      on('wheel', mark); on('touchmove', mark); 
+      var sec = $('.bang'), root = document.documentElement, at = 0, landed = false, ready = false, held = false, auto = false, swipe = 0, finger = null, late = false, stepped = 0, go = function () {};
+      var now = function () { return performance.now(); }, top = function () { return sec.getBoundingClientRect().top + scrollY; };
+
+      /* One wheel or trackpad swipe is a stream of small movements that fades out over a second or two. It must count once, also when the stream is uneven.
+         So look at the distance covered in the last 150 ms: a new swipe comes after a pause, or when that distance clearly grows again after fading. */
+      var swiped = (function () {
+        var list = [], peak = 0, low = Infinity, last = -1e4, size = 0, calm = 0, since = 0, begin = -1e4, last0 = -1e4, need = 60;
+        return function (t, d) {
+          var from = last, was = size, gap = t - from, sum = 0; last = t; size = d;
+          if (gap > 60) calm = t + 160; // right after a gap the speed says little
+          if (gap > 400) {
+            list = []; since = t;
+            if (gap < 2000 && was > 12 && d > 40 && d !== was) low = Infinity; // cut off at speed and back at speed: the page froze during one swipe. A new swipe starts gently, wheel clicks are all the same size
+            else { peak = low = 0; need = 20; if (gap > 2000 || d >= 40) from = t - 16; }
+          }
+          if (t - last0 < 5) from = begin; else begin = from;
+          last0 = t; list.push([from, t, d]); while (list[0][1] < t - 150) list.shift();
+          list.forEach(function (m) { var len = Math.max(1, m[1] - m[0]); sum += m[2] * Math.min(1, (m[1] - Math.max(m[0], t - 150) + 1) / len); }); // a busy browser bundles movements: spread them over the time they took
+          if (sum > low * 2.2 && sum - low > need) { peak = sum; low = Infinity; need = 60; since = t; return 'new'; }
+          peak = Math.max(peak, sum); if (sum < peak * 0.7 && t > calm) low = Math.min(low, sum);
+          if (sum < 40 || sum < peak * 0.45) since = t;
+          return t - since > 1000 ? 'going' : '';
+        };
+      })();
+      addEventListener('wheel', function (e) {
+        var d = Math.abs(e.deltaY) * (e.deltaMode === 1 ? 36 : e.deltaMode === 2 ? innerHeight : 1); if (!d) return;
+        var s = swiped(e.timeStamp, d), ago = e.timeStamp - stepped; swipe = now();
+        if (s === 'new' && ago > 800 || s === 'going' && ago > 1300) step(e.deltaY > 0 ? 1 : -1); // going: a mouse wheel turned without stopping
+      }, { passive: true });
+      addEventListener('touchstart', function (e) { finger = { y: e.touches[0].clientY, used: false }; late = false; }, { passive: true });
+      addEventListener('touchmove', function (e) { swipe = now(); if (!finger || finger.used || !ready) return; var d = finger.y - e.touches[0].clientY; if (Math.abs(d) > 32) { finger.used = true; step(d > 0 ? 1 : -1); } }, { passive: true });
+      addEventListener('touchend', function () { finger = null; if (late) { late = false; glide(); } }, { passive: true });
+      addEventListener('touchcancel', function () { finger = null; }, { passive: true });
       addEventListener('click', function () { swipe = 0; if (held) free(); }, true); // links go where they point
-      on('touchstart', function () { finger = true; late = false; }); on('touchend', function () { finger = false; if (late) { late = false; glide(); } }); on('touchcancel', function () { finger = false; });
+      addEventListener('keydown', function (e) {
+        if (!held || e.metaKey || e.ctrlKey || e.altKey) return; var on = e.target.closest && e.target.closest('a,button,input');
+        var d = { ArrowDown: 1, PageDown: 1, ' ': on ? 0 : e.shiftKey ? -1 : 1, ArrowUp: -1, PageUp: -1 }[e.key];
+        if (d) { e.preventDefault(); step(d); } else if (/^(Tab|Home|End|Escape)$/.test(e.key)) free();
+      });
+      addEventListener('resize', function () { if (ready) scrollTo(0, top()); });
+
+      var still = function (e) { if (e.cancelable) e.preventDefault(); };
+      /* The page itself is locked while it is held: browsers do not let a script cancel every wheel movement, so stopping the smooth scroll alone is not enough. */
+      function hold() { held = true; root.style.scrollbarGutter = 'stable'; root.style.overflow = 'hidden'; if (GD.lenis) return; sec.style.touchAction = 'none'; addEventListener('touchmove', still, { passive: false }); }
+      function free() { held = ready = false; root.style.overflow = root.style.scrollbarGutter = ''; if (GD.lenis) GD.lenis.start(); else { sec.style.touchAction = ''; removeEventListener('touchmove', still); } }
       function glide() {
         if (finger) { late = true; return; } // never pull the page out from under a finger
-        var top = function () { return sec0.getBoundingClientRect().top + scrollY; }, gap = top() - scrollY;
-        if (landed || !swipe || performance.now() - swipe > 1500 || gap < -innerHeight * 0.5 || gap > innerHeight) return; // a long swipe may end a little past it
-        landed = true;
-        if (GD.lenis) { GD.lenis.scrollTo(top(), { duration: 0.95, lock: true, force: true, onComplete: function () { held = true; GD.lenis.stop(); rest(performance.now()); } }); return; }
-        var from = scrollY, k = { v: 0 }; root.style.overflow = 'hidden'; // ends what is left of the swipe
-        gsap.to(k, { v: 1, duration: 0.75, ease: 'power3.out', onUpdate: function () { scrollTo(0, from + (top() - from) * k.v); }, onComplete: function () { root.style.overflow = ''; } });
+        var gap = top() - scrollY; if (landed || at > 3 || auto || !swipe || now() - swipe > 1500 || gap < -innerHeight * 0.5 || gap > innerHeight) return; // a long swipe may end a little past it
+        landed = true; hold(); stepped = now(); go(Math.max(at, 1));
+        var end = function () { if (!held) return; if (GD.lenis) GD.lenis.stop(); ready = true; };
+        if (GD.lenis) { GD.lenis.scrollTo(top(), { duration: 0.85, lock: true, force: true, onComplete: end }); return; }
+        var from = scrollY, k = { v: 0 }; gsap.to(k, { v: 1, duration: 0.7, ease: 'power3.out', onUpdate: function () { if (held) scrollTo(0, from + (top() - from) * k.v); }, onComplete: end });
       }
-      /* On a computer the page waits until the folders are in place and have been seen for a moment, then lets the last of the trackpad movement fade before it listens again. */
-      function rest(t0) {
-        if (!held) return; var now = performance.now();
-        if (now - t0 > 6000 || seated && (now - swipe > 170 || now - seated > 400)) free(); else setTimeout(rest, 60, t0);
+      function step(d) {
+        if (!ready || now() - stepped < 800) return; stepped = now();
+        if (d > 0) { if (at < 4) go(at + 1); return; }
+        if (at > 3) return; if (at > 1) { go(at - 1); return; }
+        free(); landed = false; swipe = 0; if (!GD.lenis) GD.scrollTo(Math.max(0, top() - innerHeight * 0.7));
       }
-      function free() { held = false; GD.lenis.start(); }
-      mm.add({ wide: '(min-width: 761px)', slim: '(max-width: 760px)' }, function (c) {
-        var pace = c.conditions.wide ? 1.25 : 1.15, beat = c.conditions.wide ? 1.25 : 2, count = c.conditions.wide ? 0.7 : 0.95; // seconds per number: quicker on a computer, where people scroll on sooner
-        var pin = $('.bang-pin'), sec = $('.bang'), cards = $$('.stat'), bigs = $$('.big'), layer = $('.bang-big'); layer.style.display = 'block';
+
+      mm.add({ wide: '(min-width: 761px)', slim: '(max-width: 760px)' }, function () {
+        var pin = $('.bang-pin'), cards = $$('.stat'), bigs = $$('.big'), layer = $('.bang-big'), tw, back = false; layer.style.display = 'block';
         var counters = bigs.map(function () { return { v: 1 }; });
         var paint = function (i) {
           var t = $('b', bigs[i]), n = (GD.numbers || {})[t.dataset.live] || +t.textContent.replace(/\D/g, '');
@@ -59,31 +99,45 @@
         gsap.set(cards, { opacity: 0, y: function () { return low() + 160; }, rotateX: -38, transformPerspective: 1100, transformOrigin: '50% 100%' });
         gsap.set(bigs, { opacity: 0 });
         bigs.forEach(function (b, i) {
-          var t = i * beat;
+          var t = i * 1.5;
           if (i) file(i - 1, t);
           tl.set(b, { opacity: 1 }, t + (i ? 0.3 : 0.01))
             .fromTo(b, { scale: 2.6, rotation: i % 2 ? 5 : -5 }, { scale: 1, rotation: 0, duration: 0.42, ease: 'power4.in', immediateRender: false }, t + (i ? 0.3 : 0.01))
-            .call(function () { GD.light.flash(0.85); }, null, t + (i ? 0.72 : 0.42))
+            .call(function () { if (!back) GD.light.flash(0.85); }, null, t + (i ? 0.72 : 0.42))
             .fromTo(pin, { y: 0 }, { keyframes: { y: [14, -8, 4, 0] }, duration: 0.34, ease: 'power1.out', immediateRender: false }, t + (i ? 0.72 : 0.42))
-            .fromTo(counters[i], { v: 0 }, { v: 1, duration: count, ease: 'power3.out', onUpdate: paint, onUpdateParams: [i], immediateRender: false }, t + (i ? 0.4 : 0.1));
+            .fromTo(counters[i], { v: 0 }, { v: 1, duration: 0.85, ease: 'power3.out', onUpdate: paint, onUpdateParams: [i], immediateRender: false }, t + (i ? 0.4 : 0.1))
+            .addLabel('s' + (i + 1), t + 1.4);
         });
-        var end = beat * 3; file(2, end); tl.to(cards, { y: 0, rotateX: 0, duration: 0.95, ease: 'expo.inOut', stagger: 0.07 }, end + 0.4)
-          .call(function () { seated = performance.now(); }, null, end + 2.2)
-          .fromTo(cards, { '--load': 0 }, { '--load': 1, duration: 1.2, ease: 'power2.inOut', stagger: 0.12 }, end + 0.85);
+        file(2, 4.5); tl.to(cards, { y: 0, rotateX: 0, duration: 0.95, ease: 'expo.inOut', stagger: 0.07 }, 4.9)
+          .addLabel('seated', 5.9).fromTo(cards, { '--load': 0 }, { '--load': 1, duration: 1.1, ease: 'power2.inOut', stagger: 0.12 }, 5.3);
         function file(i, t) {
           tl.to(bigs[i], { x: function () { var r = $('.stat-num b', cards[i]).getBoundingClientRect(), p = pin.getBoundingClientRect(); return r.left + r.width / 2 - p.left - p.width / 2; }, y: function () { return low() + 40; }, scale: 0.17, duration: 0.62, ease: 'power3.inOut' }, t)
             .to(bigs[i], { opacity: 0, duration: 0.16 }, t + 0.5)
             .to(cards[i], { opacity: 1, duration: 0.2 }, t + 0.18).to(cards[i], { y: low, rotateX: -12, duration: i < 2 ? 0.7 : 0.25, ease: 'expo.out' }, t + 0.18);
         }
-        var play = function () { if (done) return; done = true; wait.kill(); tl.timeScale(pace).play(); };
-        var wait = gsap.delayedCall(0.45, play).pause();
-        var hurry = gsap.delayedCall(0.12, function () { if (sec.getBoundingClientRect().bottom < innerHeight * 0.45) tl.timeScale(9); }).pause(); // scrolled on: a fast scroll must not leave folders half way
-        if (done) { seated = seated || 1; tl.progress(1, true); bigs.forEach(function (b, i) { counters[i].v = 1; paint(i); }); } // the window changed size after it had played
-        var land = function (s) { if (!landed && s.direction === 1 && tl.progress() < 1) glide(); };
+        var settle = gsap.delayedCall(1.4, function () { go(4); }).pause(), seated = gsap.delayedCall(1, function () { if (held) free(); }).pause();
+        var run = function (time, sec, done) { if (tw) tw.kill(); tw = gsap.to(tl, { time: time, duration: sec, ease: 'none', onComplete: done }); };
+        go = function (n) {
+          if (n === at || auto) return; back = n < at; at = n; settle.pause();
+          var to = n > 3 ? tl.duration() : tl.labels['s' + n], gap = Math.abs(to - tl.time());
+          if (n > 3) seated.delay(Math.max(0.1, (tl.labels.seated - tl.time()) / 1.15)).restart(true);
+          run(to, back ? Math.min(0.7, gap / 2) : gap / 1.15, n === 3 && !back ? function () { settle.restart(true); } : null);
+        };
+        var play = function (speed) { if (at > 3 && speed < 2) return; auto = true; at = 4; back = false; settle.pause(); run(tl.duration(), (tl.duration() - tl.time()) / speed); if (held) free(); }; // all three without swipes
+        if (at > 3) { tl.progress(1, true); bigs.forEach(function (b, i) { counters[i].v = 1; paint(i); }); } // the window changed size after it had played
+        else if (at) { tl.time(tl.labels['s' + at], true); bigs.forEach(function (b, i) { counters[i].v = 1; paint(i); }); }
+
+        var land = function (s) { if (!landed && s.direction === 1) glide(); };
         ScrollTrigger.create({ trigger: sec, start: 'top 92%', end: 'top top', onEnter: land, onUpdate: land });
+        var wait = gsap.delayedCall(0.45, function () { if (!at) go(1); }).pause();
         ScrollTrigger.create({ trigger: sec, start: 'top 55%', onEnter: function () { wait.restart(true); }, onLeaveBack: function () { wait.pause(); } }); // stopped with the section half in view
-        ScrollTrigger.create({ trigger: sec, start: 'top 22%', end: 'bottom 40%', onEnter: play, onLeave: function () { play(); if (!finger || landed) hurry.restart(true); }, onEnterBack: function () { hurry.pause(); if (tl.progress() < 1) tl.timeScale(pace); } });
-        return function () { wait.kill(); hurry.kill(); tl.kill(); layer.style.display = ''; };
+        var hurry = gsap.delayedCall(0.12, function () { if (sec.getBoundingClientRect().bottom < innerHeight * 0.45) play(9); }).pause();
+        ScrollTrigger.create({
+          trigger: sec, start: 'top 22%', end: 'bottom 40%',
+          onEnter: function () { if (!landed && !finger && now() - swipe > 1500) play(1.2); }, // came by keyboard, link or scroll bar: nothing to swipe, so it plays through
+          onLeave: function () { hurry.restart(true); }, onEnterBack: function () { hurry.pause(); } // scrolled on: folders must not stay half way
+        });
+        return function () { [settle, seated, wait, hurry].forEach(function (d) { d.kill(); }); if (tw) tw.kill(); tl.kill(); if (held) { free(); setTimeout(function () { scrollTo(0, top()); }, 120); } landed = false; layer.style.display = ''; };
       });
     }
 
